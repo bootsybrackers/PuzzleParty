@@ -124,8 +124,10 @@ namespace PuzzleParty.Board
 
         private IEnumerator ShowCompletePuzzle(int finalMovesCount, System.Action onComplete)
         {
+            // The intro celebrates streak rewards: with no streak there's nothing to show, so the
+            // level goes straight to the scramble.
             StreakIntroView intro = uiElements?.streakIntro;
-            if (intro != null)
+            if (intro != null && currentStreak >= 1)
             {
                 // Rewards fly in a fixed order: Peek, extra moves (moves card counts up), Free move.
                 var targets = new Transform[]
