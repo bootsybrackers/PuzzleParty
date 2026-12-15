@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using DG.Tweening;
 using PuzzleParty.Service;
 using PuzzleParty.Progressions;
 
@@ -12,8 +13,19 @@ namespace PuzzleParty.UI
     [SerializeField]
     private TextMeshProUGUI loadingText;
 
+    [Tooltip("Bar fill: its anchorMax.x is the progress.")]
     [SerializeField]
-    private Slider progressBar;
+    private RectTransform progressFill;
+
+    [Tooltip("Plane riding the end of the fill (anchored on the bar).")]
+    [SerializeField]
+    private RectTransform plane;
+
+    [SerializeField]
+    private RectTransform logo;
+
+    // Status lines through the load, travel style.
+    private static readonly string[] Stages = { "Checking in...", "Boarding...", "Taking off..." };
 
     [SerializeField]
     private float minimumLoadingTime = 2f; // Minimum time to show loading screen
@@ -34,12 +46,27 @@ namespace PuzzleParty.UI
         transitionService = ServiceLocator.GetInstance().Get<TransitionService>();
         backendSync = ServiceLocator.GetInstance().Get<BackendSyncService>();
 
-        // Fade in from black when scene starts
+        SetProgress(0f);
+        if (logo != null)
+            logo.DOAnchorPosY(logo.anchoredPosition.y + 8f, 1.2f).SetEase(Ease.InOutSine)
+                .SetLoops(-1, LoopType.Yoyo).SetLink(logo.gameObject);
+
+        // Fade in when the scene starts
         transitionService.FadeIn(() =>
         {
             // Start loading after fade in
             StartCoroutine(LoadGameResources());
         });
+    }
+
+    private void SetProgress(float progress)
+    {
+        if (progressFill != null)
+            progressFill.anchorMax = new Vector2(progress, progressFill.anchorMax.y);
+        if (plane != null)
+            plane.anchorMin = plane.anchorMax = new Vector2(progress, plane.anchorMin.y);
+        if (loadingText != null)
+            loadingText.text = Stages[Mathf.Min(Stages.Length - 1, (int)(progress * Stages.Length))];
     }
 
     private IEnumerator LoadGameResources()
@@ -53,16 +80,7 @@ namespace PuzzleParty.UI
             progress += Time.deltaTime / minimumLoadingTime;
             progress = Mathf.Clamp01(progress);
 
-            // Update UI
-            if (progressBar != null)
-            {
-                progressBar.value = progress;
-            }
-
-            if (loadingText != null)
-            {
-                loadingText.text = $"Loading... {Mathf.RoundToInt(progress * 100)}%";
-            }
+            SetProgress(progress);
 
             yield return null;
         }

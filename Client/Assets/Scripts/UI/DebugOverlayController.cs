@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using TMPro;
 using PuzzleParty.Service;
 using PuzzleParty.Progressions;
+using PuzzleParty.UI.Kit;
 
 namespace PuzzleParty.UI
 {
@@ -111,11 +112,11 @@ namespace PuzzleParty.UI
             overlayRoot.AddComponent<GraphicRaycaster>();
 
             // Dim background — blocks all touches behind it
-            GameObject dimBg = MakePanel(overlayRoot.transform, new Color(0f, 0f, 0f, 0.75f));
+            GameObject dimBg = MakePanel(overlayRoot.transform, new Color(UIColors.NavyDark.r, UIColors.NavyDark.g, UIColors.NavyDark.b, 0.8f));
             StretchFull(dimBg.GetComponent<RectTransform>());
 
             // Card
-            GameObject card = MakePanel(dimBg.transform, new Color(0.08f, 0.10f, 0.16f, 1f));
+            GameObject card = MakePanel(dimBg.transform, UIColors.Navy);
             RectTransform cardRt = card.GetComponent<RectTransform>();
             cardRt.anchorMin = new Vector2(0.08f, 0.28f);
             cardRt.anchorMax = new Vector2(0.92f, 0.72f);
@@ -123,50 +124,50 @@ namespace PuzzleParty.UI
             AddRoundedOutline(card);
 
             // ── Title ──
-            MakeLabel(card.transform, "DEBUG PANEL", 54, new Color(1f, 0.85f, 0.2f),
+            MakeLabel(card.transform, "DEBUG PANEL", 54, UIColors.Yellow,
                 new Vector2(0f, 0.84f), new Vector2(1f, 0.98f));
 
             // ── Level section ──
-            MakeLabel(card.transform, "Last Beaten Level", 30, new Color(0.7f, 0.7f, 0.7f),
+            MakeLabel(card.transform, "Last Beaten Level", 30, UIColors.Sky,
                 new Vector2(0.05f, 0.72f), new Vector2(0.95f, 0.82f));
 
             GameObject levelRow = MakeRow(card.transform,
                 new Vector2(0.05f, 0.58f), new Vector2(0.95f, 0.72f));
 
             MakeButton(levelRow.transform, "−", new Vector2(0f, 0f), new Vector2(0.25f, 1f),
-                new Color(0.8f, 0.2f, 0.2f), () => ChangeLevel(-1));
+                UIColors.Red, () => ChangeLevel(-1));
             levelValueText = MakeLabel(levelRow.transform, $"{prog.lastBeatenLevel}", 52, Color.white,
                 new Vector2(0.25f, 0f), new Vector2(0.75f, 1f));
             MakeButton(levelRow.transform, "+", new Vector2(0.75f, 0f), new Vector2(1f, 1f),
-                new Color(0.2f, 0.65f, 0.2f), () => ChangeLevel(1));
+                UIColors.Green, () => ChangeLevel(1));
 
             // ── Streak section ──
-            MakeLabel(card.transform, "Streak", 30, new Color(0.7f, 0.7f, 0.7f),
+            MakeLabel(card.transform, "Streak", 30, UIColors.Sky,
                 new Vector2(0.05f, 0.46f), new Vector2(0.95f, 0.56f));
 
             GameObject streakRow = MakeRow(card.transform,
                 new Vector2(0.05f, 0.32f), new Vector2(0.95f, 0.46f));
 
             MakeButton(streakRow.transform, "−", new Vector2(0f, 0f), new Vector2(0.25f, 1f),
-                new Color(0.8f, 0.2f, 0.2f), () => ChangeStreak(-1));
+                UIColors.Red, () => ChangeStreak(-1));
             streakValueText = MakeLabel(streakRow.transform, $"{prog.streak}", 52, Color.white,
                 new Vector2(0.25f, 0f), new Vector2(0.75f, 1f));
             MakeButton(streakRow.transform, "+", new Vector2(0.75f, 0f), new Vector2(1f, 1f),
-                new Color(0.2f, 0.65f, 0.2f), () => ChangeStreak(1));
+                UIColors.Green, () => ChangeStreak(1));
 
             // ── Coins section ──
-            MakeLabel(card.transform, "Coins", 30, new Color(0.7f, 0.7f, 0.7f),
+            MakeLabel(card.transform, "Coins", 30, UIColors.Sky,
                 new Vector2(0.05f, 0.21f), new Vector2(0.95f, 0.30f));
 
             coinsValueText = MakeLabel(card.transform, $"{prog.coins}", 52, Color.white,
                 new Vector2(0.05f, 0.11f), new Vector2(0.95f, 0.21f));
 
             MakeButton(card.transform, "+100 Coins", new Vector2(0.1f, 0.02f), new Vector2(0.9f, 0.11f),
-                new Color(0.15f, 0.45f, 0.85f), AddCoins);
+                UIColors.Blue, AddCoins);
 
             // ── Close ──
             MakeButton(card.transform, "✕", new Vector2(0.82f, 0.86f), new Vector2(0.97f, 0.98f),
-                new Color(0.35f, 0.10f, 0.10f), Close);
+                UIColors.Red, Close);
         }
 
         private void Close()
@@ -235,17 +236,10 @@ namespace PuzzleParty.UI
 
         private static void AddRoundedOutline(GameObject card)
         {
-            // Simple 2px white border via a child panel behind the card content
-            var border = new GameObject("Border");
-            border.transform.SetParent(card.transform, false);
-            border.transform.SetAsFirstSibling();
-            var rt = border.AddComponent<RectTransform>();
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.sizeDelta = new Vector2(4f, 4f); // 2px each side
-            rt.anchoredPosition = Vector2.zero;
-            var img = border.AddComponent<Image>();
-            img.color = new Color(0.4f, 0.45f, 0.6f, 0.8f);
+            // Yellow rim, drawn behind the card's own image (a child Image would cover it).
+            var outline = card.AddComponent<Outline>();
+            outline.effectColor = UIColors.Yellow;
+            outline.effectDistance = new Vector2(6f, 6f);
         }
 
         private static TextMeshProUGUI MakeLabel(Transform parent, string text, int fontSize,

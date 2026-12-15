@@ -82,5 +82,8 @@ Each phase leaves the game playable: old screens are swapped out one at a time.
    postcard is now `PostcardCardView`, shared with the win screen. Opening it clears the
    new-postcards count. No stars.
 7. **Other screens:** splash, loading, debug overlay, transitions in the new style.
+   **Done**: `BootScreensBuilder` rebuilds the splash (studio logo on cream) and loading
+   (map art, tilted stamp logo, kit progress bar with a plane, travel status lines) scenes.
+   Scene fades are navy instead of black; the debug panel uses the kit colours.
 8. **Cleanup:** delete the atlas code and art, unused sprites and the old Layer Lab assets.
    Update CLAUDE.md.

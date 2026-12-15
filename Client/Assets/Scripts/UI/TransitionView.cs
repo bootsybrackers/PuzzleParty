@@ -39,7 +39,8 @@ namespace PuzzleParty.Service
         GameObject imageGo = new GameObject("FadeImage");
         imageGo.transform.SetParent(canvasGo.transform, false);
         fadeImage = imageGo.AddComponent<Image>();
-        fadeImage.color = new Color(0, 0, 0, 0);
+        // The kit's navy (UIColors.Navy), so scene changes dip into the UI's own colour.
+        fadeImage.color = new Color(0x17 / 255f, 0x32 / 255f, 0x5C / 255f, 0f);
 
         // Stretch to fill screen
         RectTransform rt = imageGo.GetComponent<RectTransform>();
