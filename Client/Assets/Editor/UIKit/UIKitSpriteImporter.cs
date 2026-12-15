@@ -15,6 +15,9 @@ namespace PuzzleParty.EditorTools.UIKit
         private const string UISpriteFolder = "Assets/UI/Sprites/";
         public const float PixelsPerUnit = 300f;
 
+        // Bump to reimport every UI sprite after changing the settings below.
+        public override uint GetVersion() => 2;
+
         void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith(UISpriteFolder)) return;
@@ -23,7 +26,10 @@ namespace PuzzleParty.EditorTools.UIKit
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.spritePixelsPerUnit = PixelsPerUnit;
-            importer.mipmapEnabled = false;
+            // Baked at 3x: anywhere the screen has fewer pixels than that (lower-density phones,
+            // the editor's Game view) the sprites are drawn smaller, and without mipmaps their
+            // edges and fine detail alias into grain.
+            importer.mipmapEnabled = true;
             importer.alphaIsTransparency = true;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.filterMode = FilterMode.Bilinear;

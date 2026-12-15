@@ -333,7 +333,8 @@ namespace PuzzleParty.EditorTools.UIKit
             CapturePreview(cam, outPath);
         }
 
-        public const int PreviewScale = 3;
+        /// <summary>Preview pixels per design px; -previewScale N overrides it (1 shows how a low-density screen samples).</summary>
+        public static int PreviewScale => int.TryParse(GetArg("-previewScale"), out int s) && s > 0 ? s : 3;
 
         /// <summary>
         /// Points the canvas at a 3x render texture sized to the design artboard. Keeps the
