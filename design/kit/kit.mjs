@@ -1,0 +1,163 @@
+// UI kit sprite specs. Every value is copied from the mockups in design/screens/.
+// Sizes are in design px (the 390x844 artboard). bake.mjs renders each one at 3x.
+//
+// A spec:
+//   name     sprite file name (no extension)
+//   w, h     element size in design px (border box)
+//   style    CSS for the element (box-shadow goes in `shadows`, not here)
+//   shadows  [{x, y, blur, spread, color, inset}]; outer ones widen the sprite's margins
+//   inner    optional HTML placed inside the element
+//   slice    9-slice borders in design px, measured from the element's edges
+//            (bake.mjs adds the shadow margins). Omit for a plain (non-sliced) sprite.
+
+export const NAVY = '#17325C';
+
+const GLOSS = (alpha = 0.75, height = '30%', inset = '8%') =>
+  `<div style="position:absolute;left:${inset};right:${inset};top:3px;height:${height};border-radius:999px;` +
+  `background:linear-gradient(180deg,rgba(255,255,255,${alpha}),rgba(255,255,255,0))"></div>`;
+
+// Vertical slices: keep almost all of the height in the top/bottom borders so the vertical
+// gradient is preserved; only a 2px band in the middle stretches.
+const vslice = (h) => { const t = Math.floor(h / 2) - 1; return { t, b: h - t - 2 }; };
+
+// Glossy "chunky" button bodies: navy border, vertical gradient, darker inner bottom edge,
+// solid navy drop below, optional soft shadow.
+const BUTTON_COLORS = {
+  green:  { grad: ['#7CF06A', '#3DDC6A', '#2BBF55'], inset: '#23A247', topInset: true },
+  yellow: { grad: ['#FFE98A', '#FFC83D', '#F2A500'], inset: '#D48A00', gloss: 0.75 },
+  red:    { grad: ['#FFA8A0', '#FF6F6F', '#E9505E'], inset: '#C83A4C', gloss: 0.75 },
+  purple: { grad: ['#C3A2FF', '#9566EC', '#7446D6'], inset: '#5E33B8', gloss: 0.7 },
+  blue:   { grad: ['#8FD8FF', '#3FB2F0', '#2392D6'], inset: '#1A78B5', gloss: 0.75 },
+};
+
+function button(color, size) {
+  const c = BUTTON_COLORS[color];
+  // big: Play / Continue / boosters / Postcards (h78). medium: moves card, result chips, back (h54-58).
+  const s = size === 'big'
+    ? { h: 78, r: 22, inset: 9, drop: 9, soft: { y: 16, blur: 18, a: 0.35 }, glossH: '30%' }
+    : { h: 56, r: 18, inset: 7, drop: 6, soft: null, glossH: '28%' };
+  const shadows = [];
+  if (c.topInset) shadows.push({ inset: true, x: 0, y: 5, blur: 0, color: 'rgba(255,255,255,0.5)' });
+  shadows.push({ inset: true, x: 0, y: -s.inset, blur: 0, color: c.inset });
+  shadows.push({ x: 0, y: s.drop, blur: 0, color: NAVY });
+  if (s.soft) shadows.push({ x: 0, y: s.soft.y, blur: s.soft.blur, color: `rgba(23,50,92,${s.soft.a})` });
+  return {
+    name: `btn_${size}_${color}`,
+    w: 100, h: s.h,
+    style: `border:4px solid ${NAVY};border-radius:${s.r}px;` +
+      `background:linear-gradient(180deg,${c.grad[0]} 0%,${c.grad[1]} 55%,${c.grad[2]} 100%)`,
+    shadows,
+    inner: c.gloss ? GLOSS(c.gloss, s.glossH) : '',
+    slice: { l: s.r + 4, r: s.r + 4, ...vslice(s.h) },
+  };
+}
+
+// Pill with a navy border (tags, badges, map tabs, "Tap anywhere to start").
+function outlinedPill(name, bg, drop) {
+  const shadows = drop ? [{ x: 0, y: 4, blur: 0, color: NAVY }] : [];
+  return {
+    name, w: 60, h: 28,
+    style: `border:3px solid ${NAVY};border-radius:14px;background:${bg}`,
+    shadows,
+    slice: { l: 14, r: 14, t: 13, b: 13 },
+  };
+}
+
+// Icons: SVG markup from the mockups, rendered at `size` design px (bigger than shown, so
+// they stay sharp when scaled down). Single-colour ones are drawn white and tinted in Unity.
+function icon(name, viewBox, body, size = 48) {
+  return {
+    name: `icon_${name}`, w: size, h: size, style: '',
+    inner: `<svg width="${size}" height="${size}" viewBox="${viewBox}" style="display:block">${body}</svg>`,
+  };
+}
+
+export const SPRITES = [
+  ...['green', 'yellow', 'red', 'purple', 'blue'].flatMap((c) => [button(c, 'big'), button(c, 'medium')]),
+
+  // White card: board frame (G2), streak card (G3), postcard grid (G5).
+  {
+    name: 'card_white', w: 120, h: 120,
+    style: `border:4px solid ${NAVY};border-radius:24px;background:#FFFFFF`,
+    shadows: [
+      { inset: true, x: 0, y: -6, blur: 0, color: '#E3ECF5' },
+      { x: 0, y: 8, blur: 0, color: NAVY },
+      { x: 0, y: 18, blur: 24, color: 'rgba(23,50,92,0.35)' },
+    ],
+    slice: { l: 28, r: 28, t: 28, b: 28 },
+  },
+  // Navy panel: next-map progress bar (G5).
+  {
+    name: 'panel_navy', w: 120, h: 82,
+    style: `border:4px solid ${NAVY};border-radius:22px;background:${NAVY}`,
+    shadows: [
+      { x: 0, y: 8, blur: 0, color: '#0E2240' },
+      { x: 0, y: 16, blur: 20, color: 'rgba(23,50,92,0.35)' },
+    ],
+    slice: { l: 26, r: 26, t: 26, b: 26 },
+  },
+  // Plain white pill with soft shadow: coins / map pills (G1), level pill (G2).
+  {
+    name: 'pill_white', w: 80, h: 40,
+    style: 'border-radius:20px;background:#FFFFFF',
+    shadows: [{ x: 0, y: 4, blur: 12, color: 'rgba(23,50,92,0.2)' }],
+    slice: { l: 20, r: 20, t: 19, b: 19 },
+  },
+  outlinedPill('pill_outlined_white_drop', '#FFFFFF', true),
+  outlinedPill('pill_outlined_blue_drop', '#8FD8FF', true),
+  outlinedPill('pill_outlined_purple_drop', '#C3A2FF', true),
+  outlinedPill('pill_outlined_white', '#FFFFFF', false),
+  outlinedPill('pill_outlined_red', '#FF6F6F', false),
+  outlinedPill('pill_outlined_green', '#3DDC6A', false),
+  outlinedPill('pill_outlined_yellow', '#FFC83D', false),
+  outlinedPill('pill_outlined_grey', '#C9D3DE', false),
+
+  // Round icon holder on booster buttons (G2).
+  {
+    name: 'circle_icon_cream', w: 40, h: 40,
+    style: `border-radius:50%;border:3px solid ${NAVY};background:radial-gradient(circle at 40% 35%,#FFFFFF 0 45%,#FFF4D0 100%)`,
+  },
+  // Coin (G1 coin pill, G3 coin chip).
+  {
+    name: 'coin', w: 30, h: 30,
+    style: 'border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFF1A8 0 20%,#FFC83D 50%,#F0A400 100%)',
+    shadows: [{ inset: true, x: 0, y: -2, blur: 0, color: 'rgba(0,0,0,0.12)' }],
+  },
+  // One split-flap letter tile (G1 departures board). The letter is TMP text on top.
+  {
+    name: 'flap_tile', w: 11, h: 20,
+    style: 'border-radius:2px;background:linear-gradient(180deg,#2C2F36 0 50%,#1E2025 50% 100%)',
+    inner: '<div style="position:absolute;left:0;right:0;top:10px;height:1px;background:#050506"></div>',
+  },
+
+  icon('map', '0 0 24 24',
+    '<path d="M2.5 5.5l6-2 7 2 6-2v15l-6 2-7-2-6 2z" fill="#BFE6FF" stroke="#2FA4E7" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<path d="M8.5 3.5v15M15.5 5.5v15" stroke="#2FA4E7" stroke-width="1.5"/>'),
+  icon('plane', '0 0 24 24',
+    '<path d="M2.5 13.5l3-1 3 2 4-1.5-5-6 2.5-.8 7 5 4-1.4c1.2-.4 2.3.6 1.9 1.7-.2.5-.6.9-1.1 1.1L5.5 18z" fill="#FFFFFF"/>'),
+  icon('lock', '0 0 24 24',
+    '<rect x="5" y="11" width="14" height="10" rx="2.5" fill="#FFFFFF"/>' +
+    '<path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#FFFFFF" stroke-width="2.8"/>'),
+  icon('lock_outline', '0 0 24 24',
+    '<rect x="5" y="11" width="14" height="10" rx="2.5" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>' +
+    '<path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>'),
+  icon('eye', '0 0 24 24',
+    `<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="#FFFFFF" stroke="${NAVY}" stroke-width="2" stroke-linejoin="round"/>` +
+    `<circle cx="12" cy="12" r="3.6" fill="${NAVY}"/><circle cx="13.2" cy="10.8" r="1.1" fill="#FFFFFF"/>`),
+  icon('free_move', '0 0 24 24',
+    `<g fill="none" stroke="${NAVY}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">` +
+    '<path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>' +
+    `<rect x="9" y="9" width="6" height="6" rx="1" fill="#FF6F6F" stroke="${NAVY}"/></g>`),
+  icon('flame', '0 0 24 24',
+    `<path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 1.6.9 2.6 2 3 .3-3.4-.7-6.2.5-9z" fill="#FFC83D" stroke="${NAVY}" stroke-width="1.8" stroke-linejoin="round"/>` +
+    '<path d="M12 13c.8 1.5 2.5 2 2.5 4a2.5 2.5 0 0 1-5 0c0-1.2.8-2 1.5-2.5 0 .8.4 1.3 1 1.5 0-1.2-.3-2 0-3z" fill="#FF6F6F"/>'),
+  icon('check', '0 0 24 24',
+    '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),
+  icon('chevron_left', '0 0 24 24',
+    '<path d="M15 5l-7 7 7 7" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),
+  icon('postcards', '0 0 26 24',
+    `<rect x="2" y="6" width="20" height="14" rx="1.5" fill="#FF8FA3" stroke="${NAVY}" stroke-width="1.6" transform="rotate(-8 12 13)"/>` +
+    '<rect x="4" y="4" width="20" height="14" rx="1.5" fill="#FFFFFF" stroke="#2FA4E7" stroke-width="1.6"/>' +
+    `<rect x="17" y="6.5" width="4.5" height="5" fill="#FF6B6B" stroke="${NAVY}" stroke-width="0.8"/>` +
+    '<path d="M14 6.5v9M6.5 9h5M6.5 12h5M6.5 15h4" stroke="#2FA4E7" stroke-width="1.2" stroke-linecap="round"/>'),
+];

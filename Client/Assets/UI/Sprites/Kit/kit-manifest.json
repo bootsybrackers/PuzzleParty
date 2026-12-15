@@ -1,0 +1,586 @@
+{
+  "scale": 3,
+  "sprites": [
+    {
+      "name": "btn_big_blue",
+      "size": {
+        "w": 100,
+        "h": 78
+      },
+      "margins": {
+        "l": 20,
+        "r": 20,
+        "t": 4,
+        "b": 36
+      },
+      "border": {
+        "l": 138,
+        "r": 138,
+        "t": 126,
+        "b": 222
+      }
+    },
+    {
+      "name": "btn_big_green",
+      "size": {
+        "w": 100,
+        "h": 78
+      },
+      "margins": {
+        "l": 20,
+        "r": 20,
+        "t": 4,
+        "b": 36
+      },
+      "border": {
+        "l": 138,
+        "r": 138,
+        "t": 126,
+        "b": 222
+      }
+    },
+    {
+      "name": "btn_big_purple",
+      "size": {
+        "w": 100,
+        "h": 78
+      },
+      "margins": {
+        "l": 20,
+        "r": 20,
+        "t": 4,
+        "b": 36
+      },
+      "border": {
+        "l": 138,
+        "r": 138,
+        "t": 126,
+        "b": 222
+      }
+    },
+    {
+      "name": "btn_big_red",
+      "size": {
+        "w": 100,
+        "h": 78
+      },
+      "margins": {
+        "l": 20,
+        "r": 20,
+        "t": 4,
+        "b": 36
+      },
+      "border": {
+        "l": 138,
+        "r": 138,
+        "t": 126,
+        "b": 222
+      }
+    },
+    {
+      "name": "btn_big_yellow",
+      "size": {
+        "w": 100,
+        "h": 78
+      },
+      "margins": {
+        "l": 20,
+        "r": 20,
+        "t": 4,
+        "b": 36
+      },
+      "border": {
+        "l": 138,
+        "r": 138,
+        "t": 126,
+        "b": 222
+      }
+    },
+    {
+      "name": "btn_medium_blue",
+      "size": {
+        "w": 100,
+        "h": 56
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 8
+      },
+      "border": {
+        "l": 66,
+        "r": 66,
+        "t": 81,
+        "b": 105
+      }
+    },
+    {
+      "name": "btn_medium_green",
+      "size": {
+        "w": 100,
+        "h": 56
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 8
+      },
+      "border": {
+        "l": 66,
+        "r": 66,
+        "t": 81,
+        "b": 105
+      }
+    },
+    {
+      "name": "btn_medium_purple",
+      "size": {
+        "w": 100,
+        "h": 56
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 8
+      },
+      "border": {
+        "l": 66,
+        "r": 66,
+        "t": 81,
+        "b": 105
+      }
+    },
+    {
+      "name": "btn_medium_red",
+      "size": {
+        "w": 100,
+        "h": 56
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 8
+      },
+      "border": {
+        "l": 66,
+        "r": 66,
+        "t": 81,
+        "b": 105
+      }
+    },
+    {
+      "name": "btn_medium_yellow",
+      "size": {
+        "w": 100,
+        "h": 56
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 8
+      },
+      "border": {
+        "l": 66,
+        "r": 66,
+        "t": 81,
+        "b": 105
+      }
+    },
+    {
+      "name": "card_white",
+      "size": {
+        "w": 120,
+        "h": 120
+      },
+      "margins": {
+        "l": 26,
+        "r": 26,
+        "t": 8,
+        "b": 44
+      },
+      "border": {
+        "l": 162,
+        "r": 162,
+        "t": 108,
+        "b": 216
+      }
+    },
+    {
+      "name": "circle_icon_cream",
+      "size": {
+        "w": 40,
+        "h": 40
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "coin",
+      "size": {
+        "w": 30,
+        "h": 30
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "flap_tile",
+      "size": {
+        "w": 11,
+        "h": 20
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "icon_check",
+      "size": {
+        "w": 48,
+        "h": 48
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "icon_chevron_left",
+      "size": {
+        "w": 48,
+        "h": 48
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "icon_eye",
+      "size": {
+        "w": 48,
+        "h": 48
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "icon_flame",
+      "size": {
+        "w": 48,
+        "h": 48
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "icon_free_move",
+      "size": {
+        "w": 48,
+        "h": 48
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "icon_lock",
+      "size": {
+        "w": 48,
+        "h": 48
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "icon_lock_outline",
+      "size": {
+        "w": 48,
+        "h": 48
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "icon_map",
+      "size": {
+        "w": 48,
+        "h": 48
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "icon_plane",
+      "size": {
+        "w": 48,
+        "h": 48
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "icon_postcards",
+      "size": {
+        "w": 48,
+        "h": 48
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "panel_navy",
+      "size": {
+        "w": 120,
+        "h": 82
+      },
+      "margins": {
+        "l": 22,
+        "r": 22,
+        "t": 6,
+        "b": 38
+      },
+      "border": {
+        "l": 144,
+        "r": 144,
+        "t": 96,
+        "b": 192
+      }
+    },
+    {
+      "name": "pill_outlined_blue_drop",
+      "size": {
+        "w": 60,
+        "h": 28
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 6
+      },
+      "border": {
+        "l": 42,
+        "r": 42,
+        "t": 39,
+        "b": 57
+      }
+    },
+    {
+      "name": "pill_outlined_green",
+      "size": {
+        "w": 60,
+        "h": 28
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": {
+        "l": 42,
+        "r": 42,
+        "t": 39,
+        "b": 39
+      }
+    },
+    {
+      "name": "pill_outlined_grey",
+      "size": {
+        "w": 60,
+        "h": 28
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": {
+        "l": 42,
+        "r": 42,
+        "t": 39,
+        "b": 39
+      }
+    },
+    {
+      "name": "pill_outlined_purple_drop",
+      "size": {
+        "w": 60,
+        "h": 28
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 6
+      },
+      "border": {
+        "l": 42,
+        "r": 42,
+        "t": 39,
+        "b": 57
+      }
+    },
+    {
+      "name": "pill_outlined_red",
+      "size": {
+        "w": 60,
+        "h": 28
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": {
+        "l": 42,
+        "r": 42,
+        "t": 39,
+        "b": 39
+      }
+    },
+    {
+      "name": "pill_outlined_white",
+      "size": {
+        "w": 60,
+        "h": 28
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": {
+        "l": 42,
+        "r": 42,
+        "t": 39,
+        "b": 39
+      }
+    },
+    {
+      "name": "pill_outlined_white_drop",
+      "size": {
+        "w": 60,
+        "h": 28
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 6
+      },
+      "border": {
+        "l": 42,
+        "r": 42,
+        "t": 39,
+        "b": 57
+      }
+    },
+    {
+      "name": "pill_outlined_yellow",
+      "size": {
+        "w": 60,
+        "h": 28
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": {
+        "l": 42,
+        "r": 42,
+        "t": 39,
+        "b": 39
+      }
+    },
+    {
+      "name": "pill_white",
+      "size": {
+        "w": 80,
+        "h": 40
+      },
+      "margins": {
+        "l": 14,
+        "r": 14,
+        "t": 10,
+        "b": 18
+      },
+      "border": {
+        "l": 102,
+        "r": 102,
+        "t": 87,
+        "b": 111
+      }
+    }
+  ]
+}

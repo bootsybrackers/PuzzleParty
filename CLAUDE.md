@@ -9,7 +9,7 @@ PuzzleParty is a tile-based puzzle game with a Unity client and an ASP.NET Core 
 ## Technology Stack
 
 ### Client (Unity)
-- **Unity Version**: 6000.1.1f1
+- **Unity Version**: 6000.4.0f1 (see Client/ProjectSettings/ProjectVersion.txt)
 - **Language**: C# (.NET)
 - **Key Dependencies**:
   - DOTween (animation library)

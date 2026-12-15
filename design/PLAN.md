@@ -44,7 +44,9 @@ Collected postcards come from `lastBeatenLevel`.
 Each phase leaves the game playable: old screens are swapped out one at a time.
 
 0. **Foundation:** canvas and safe area, fonts and text presets, colour constants, sprite bake
-   pipeline, kit prefabs, a test scene showing every component.
+   pipeline, kit prefabs, a test scene showing every component. **Done**: see `design/kit/README.md`.
+   Later phases add their screen-specific sprites to `design/kit/kit.mjs` and build their screens
+   with `KitFactory`.
 1. **Data:** per-level postcard content: add `fact` and `country` (stamp code, e.g. "VE") to each
    level JSON, `LevelConf` and `Level`, and draft facts for all 36 levels. Add a short display name
    per map ("South America"). Add a postcard service (collection per map, derived from progression).
