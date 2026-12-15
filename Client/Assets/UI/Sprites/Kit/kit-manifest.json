@@ -2,6 +2,20 @@
   "scale": 3,
   "sprites": [
     {
+      "name": "badge_check",
+      "size": {
+        "w": 24,
+        "h": 24
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
       "name": "btn_big_blue",
       "size": {
         "w": 100,
@@ -595,6 +609,67 @@
         "t": 87,
         "b": 111
       }
+    },
+    {
+      "name": "reward_gold",
+      "size": {
+        "w": 62,
+        "h": 62
+      },
+      "margins": {
+        "l": 28,
+        "r": 28,
+        "t": 28,
+        "b": 28
+      },
+      "border": null
+    },
+    {
+      "name": "reward_locked",
+      "size": {
+        "w": 62,
+        "h": 62
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "ribbon_red",
+      "size": {
+        "w": 120,
+        "h": 160
+      },
+      "margins": {
+        "l": 32,
+        "r": 32,
+        "t": 14,
+        "b": 50
+      },
+      "border": {
+        "l": 102,
+        "r": 102,
+        "t": 279,
+        "b": 387
+      }
+    },
+    {
+      "name": "token_gold",
+      "size": {
+        "w": 34,
+        "h": 34
+      },
+      "margins": {
+        "l": 24,
+        "r": 24,
+        "t": 24,
+        "b": 24
+      },
+      "border": null
     }
   ]
 }

@@ -60,6 +60,9 @@ Each phase leaves the game playable: old screens are swapped out one at a time.
    The board now measures itself from the frame instead of a fixed 4x6 world size.
 3. **Streak intro (G2a):** replaces the level-banner sequence in `BoardView.ShowCompletePuzzle`.
    Reuse the fly-to-target animation; "+20" lands on the moves card.
+   **Done**: `StreakIntroView`, built by `GameHudBuilder`; the old `BannerCanvas` is deleted.
+   Shown before every level, streak 0 included (all rewards locked, with how to earn them).
+   No "+1 FREE" booster badges (no booster inventory).
 4. **Postcard collected (G3):** replaces the success panel of `GameEndOverlayController`: postcard
    with the solved image, fact and stamp, streak progress, coins and moves-left chips, Continue
    button. No stars. Restyle the fail and EGP (coin offer) panels with the kit.

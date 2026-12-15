@@ -14,19 +14,13 @@ namespace PuzzleParty.Levels
         public TextMeshProUGUI levelNumberText;  // "Level 27" pill
         public PuzzleParty.UI.Kit.KitCoverImage backgroundArt; // current map's art
 
-        [Header("Level Banner")]
-        public GameObject levelBanner;
-        public TextMeshProUGUI levelBannerText;
-        public Transform levelBannerItemsContainer;
+        [Header("Streak Intro")]
+        public PuzzleParty.Board.StreakIntroView streakIntro;
 
         public ParticleSystem correctTileParticlesPrefab;
 
         [Header("Power-Ups")]
         public Button completePuzzleButton;
         public Button slotButton;
-
-        [Header("Streak Icons")]
-        public GameObject[] streakIcons; // Array of 3 icon GameObjects on banner
-
     }
 }

@@ -15,9 +15,13 @@ namespace PuzzleParty.EditorTools.UIKit
     /// <summary>
     /// Builds the redesigned in-game HUD (mockup G2) into GameScene's MainCanvas: map art
     /// background, top bar (city, level pill, moves card), the white board frame holding the
-    /// Board object, and the booster bar. The Board object and its components are kept; the old
-    /// HUD around it is deleted, and BoardController's uiElements are rewired to the new HUD.
-    /// Safe to rerun.
+    /// Board object, the booster bar, and the streak intro shown before each level (G2a). The
+    /// Board object and its components are kept; the old HUD around it and the old level banner
+    /// are deleted, and BoardController's uiElements are rewired to the new HUD. Safe to rerun.
+    ///
+    /// Draw order: board tiles are world-space sprites (sorting order 10) above the canvas. The
+    /// streak intro's dim covers them (order 30); the top bar and booster bar stay above it (40),
+    /// and the intro's flying rewards above those (50).
     ///
     /// Batch mode (Unity closed):
     ///   Unity -batchmode -projectPath Client -executeMethod PuzzleParty.EditorTools.UIKit.GameHudBuilder.BuildBatch
@@ -35,6 +39,11 @@ namespace PuzzleParty.EditorTools.UIKit
         private const float FrameSide = 14;
         private const float FrameInset = 14;       // 4px border + 10px padding
         private const float BoardAspect = 2f / 3f; // puzzle images are 2:3
+
+        private const int IntroSortingOrder = 30;
+        private const int HudBarSortingOrder = 40;
+        private const int IntroFxSortingOrder = 50;
+        private const string OldBannerCanvas = "BannerCanvas";
 
         [MenuItem("PuzzleParty/UI Kit/Build Game HUD")]
         public static void BuildMenu()
@@ -68,6 +77,8 @@ namespace PuzzleParty.EditorTools.UIKit
             Canvas canvas = board.GetComponentInParent<Canvas>().rootCanvas;
             Transform root = canvas.transform;
 
+            DeleteOldBanner();
+
             // Keep the Board, clear everything else off the canvas (old HUD, or a previous build).
             board.transform.SetParent(root, false);
             var old = new List<GameObject>();
@@ -90,9 +101,13 @@ namespace PuzzleParty.EditorTools.UIKit
             KitFactory.Stretch(hud);
             hud.gameObject.AddComponent<SafeArea>();
 
-            BuildTopBar(hud, out TextMeshProUGUI title, out TextMeshProUGUI levelNumber, out TextMeshProUGUI moves);
             RectTransform boardArea = BuildBoardFrame(hud);
-            BuildBoosterBar(hud, out Button peek, out Button freeMove);
+            RectTransform topBar = BuildTopBar(hud, out TextMeshProUGUI title, out TextMeshProUGUI levelNumber,
+                out TextMeshProUGUI moves, out GameObject movesBonus);
+            RectTransform boosterBar = BuildBoosterBar(hud, out Button peek, out Button freeMove);
+            DrawAbove(topBar, HudBarSortingOrder);
+            DrawAbove(boosterBar, HudBarSortingOrder);
+            StreakIntroView intro = BuildStreakIntro(root, movesBonus, boosterBar.gameObject.AddComponent<CanvasGroup>());
 
             // The Board fills the frame's inner area; its own old frame sprite is replaced by the card.
             var boardRect = (RectTransform)board.transform;
@@ -108,6 +123,7 @@ namespace PuzzleParty.EditorTools.UIKit
             so.FindProperty("uiElements.backgroundArt").objectReferenceValue = art;
             so.FindProperty("uiElements.completePuzzleButton").objectReferenceValue = peek;
             so.FindProperty("uiElements.slotButton").objectReferenceValue = freeMove;
+            so.FindProperty("uiElements.streakIntro").objectReferenceValue = intro;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -140,7 +156,8 @@ namespace PuzzleParty.EditorTools.UIKit
             return art;
         }
 
-        private static void BuildTopBar(Transform hud, out TextMeshProUGUI title, out TextMeshProUGUI levelNumber, out TextMeshProUGUI moves)
+        private static RectTransform BuildTopBar(Transform hud, out TextMeshProUGUI title, out TextMeshProUGUI levelNumber,
+            out TextMeshProUGUI moves, out GameObject movesBonus)
         {
             RectTransform bar = KitFactory.Rect("TopBar", hud);
             bar.anchorMin = new Vector2(0, 1);
@@ -187,6 +204,17 @@ namespace PuzzleParty.EditorTools.UIKit
             label.characterSpacing = 6; // 0.06em
             label.rectTransform.sizeDelta = new Vector2(60, 12);
             label.rectTransform.anchoredPosition = new Vector2(0, -12);
+
+            // "+20" badge hanging off the card's bottom-left, shown by the streak intro (G2a).
+            RectTransform bonus = KitFactory.Pill(card, "pill_outlined_green", 24, $"+{BoardController.StreakBonusMoves}",
+                KitFont.LuckiestGuy, 15, Color.white, 11, 11, stroke: KitStroke.Stroke);
+            bonus.name = "MovesBonus";
+            bonus.anchorMin = bonus.anchorMax = Vector2.zero;
+            bonus.pivot = Vector2.zero;
+            bonus.anchoredPosition = new Vector2(-26, -22);
+            bonus.gameObject.SetActive(false);
+            movesBonus = bonus.gameObject;
+            return bar;
         }
 
         /// <summary>White card around the board; returns the inner area the Board fills.</summary>
@@ -209,7 +237,7 @@ namespace PuzzleParty.EditorTools.UIKit
             return area;
         }
 
-        private static void BuildBoosterBar(Transform hud, out Button peek, out Button freeMove)
+        private static RectTransform BuildBoosterBar(Transform hud, out Button peek, out Button freeMove)
         {
             RectTransform bar = KitFactory.Rect("BoosterBar", hud);
             bar.anchorMin = new Vector2(0, 0);
@@ -227,6 +255,7 @@ namespace PuzzleParty.EditorTools.UIKit
 
             peek = Booster(bar, "Peek", "icon_eye");
             freeMove = Booster(bar, "Free move", "icon_free_move");
+            return bar;
         }
 
         private static Button Booster(Transform parent, string label, string icon)
@@ -268,6 +297,236 @@ namespace PuzzleParty.EditorTools.UIKit
             return button;
         }
 
+        // ─── Streak intro (G2a) ──────────────────────────────────────────────
+
+        private static readonly (string label, string icon, string lockedHint)[] IntroRewards =
+        {
+            ("Peek", "icon_eye", "Win 1 first try"),
+            ("Extra moves", null, "Win 2 in a row"),
+            ("Free move", "icon_free_move", "Win 3 in a row"),
+        };
+
+        private static StreakIntroView BuildStreakIntro(Transform root, GameObject movesBonus, CanvasGroup boosterBarGroup)
+        {
+            // Full-bleed dim that takes the "tap anywhere" tap.
+            RectTransform intro = KitFactory.Rect("StreakIntro", root);
+            KitFactory.Stretch(intro);
+            DrawAbove(intro, IntroSortingOrder);
+            var group = intro.gameObject.AddComponent<CanvasGroup>();
+            var dim = intro.gameObject.AddComponent<Image>();
+            dim.color = new Color(14 / 255f, 28 / 255f, 52 / 255f, 0.55f);
+
+            RectTransform content = KitFactory.Rect("Content", intro);
+            KitFactory.Stretch(content);
+            content.gameObject.AddComponent<SafeArea>();
+
+            // Ribbon: 12px past both screen edges, top 292, tilted -3 degrees about its centre.
+            const float ribbonHeight = 160;
+            RectTransform ribbon = KitFactory.Rect("Ribbon", content);
+            ribbon.anchorMin = new Vector2(0, 1);
+            ribbon.anchorMax = new Vector2(1, 1);
+            ribbon.pivot = new Vector2(0.5f, 0.5f);
+            ribbon.sizeDelta = new Vector2(24, ribbonHeight);
+            ribbon.anchoredPosition = new Vector2(0, -292 - ribbonHeight / 2);
+            ribbon.localRotation = Quaternion.Euler(0, 0, -3);
+            KitFactory.KitImage(ribbon, "ribbon_red");
+
+            // Row 1: flame, "Win streak!", "2 / 3" pill (border 4 + padding 12 from the top).
+            RectTransform titleRow = KitFactory.Rect("TitleRow", ribbon, 300, 34);
+            titleRow.anchorMin = titleRow.anchorMax = new Vector2(0.5f, 1);
+            titleRow.pivot = new Vector2(0.5f, 1);
+            titleRow.anchoredPosition = new Vector2(0, -16);
+            HorizontalRow(titleRow, 8, fitWidth: true);
+            KitFactory.Icon(titleRow, "icon_flame", 34);
+            TextMeshProUGUI title = KitFactory.Text(titleRow, "Win streak!", KitFont.LuckiestGuy, 30, Color.white, KitStroke.Stroke, name: "Title");
+            title.rectTransform.sizeDelta = new Vector2(0, 34);
+            RectTransform pill = KitFactory.Pill(titleRow, "pill_outlined_white", 24, "2 / 3", KitFont.FredokaBold, 14, UIColors.Navy, 13, 13);
+            pill.name = "StreakPill";
+            TextMeshProUGUI streakText = pill.GetComponentInChildren<TextMeshProUGUI>();
+
+            // Row 2: three reward columns, 74 wide with 14 between, 10 below row 1.
+            RectTransform rewardRow = KitFactory.Rect("Rewards", ribbon, 3 * 74 + 2 * 14, 92);
+            rewardRow.anchorMin = rewardRow.anchorMax = new Vector2(0.5f, 1);
+            rewardRow.pivot = new Vector2(0.5f, 1);
+            rewardRow.anchoredPosition = new Vector2(0, -60);
+
+            // Effects canvas above the HUD bars: flying tokens and their sparkle trails.
+            RectTransform fx = KitFactory.Rect("Fx", intro);
+            KitFactory.Stretch(fx);
+            DrawAbove(fx, IntroFxSortingOrder, raycasts: false);
+            RectTransform sparkles = KitFactory.Rect("Sparkles", fx);
+            KitFactory.Stretch(sparkles);
+            sparkles.localScale = Vector3.one * 0.4f; // SparkleTrailEffect's sizes were tuned for a 1080-wide canvas
+
+            var rewards = new StreakIntroView.Reward[IntroRewards.Length];
+            for (int i = 0; i < IntroRewards.Length; i++)
+                rewards[i] = BuildReward(rewardRow, fx, i);
+
+            // "Tap anywhere to start" (top 520).
+            RectTransform hint = KitFactory.Pill(content, "pill_outlined_white_drop", 31, "Tap anywhere to start",
+                KitFont.FredokaBold, 14, UIColors.Navy, 19, 19);
+            hint.name = "TapHint";
+            hint.anchorMin = hint.anchorMax = new Vector2(0.5f, 1);
+            hint.pivot = new Vector2(0.5f, 1);
+            hint.anchoredPosition = new Vector2(0, -520);
+            var hintGroup = hint.gameObject.AddComponent<CanvasGroup>();
+
+            var view = intro.gameObject.AddComponent<StreakIntroView>();
+            var so = new SerializedObject(view);
+            so.FindProperty("group").objectReferenceValue = group;
+            so.FindProperty("ribbon").objectReferenceValue = ribbon;
+            so.FindProperty("streakText").objectReferenceValue = streakText;
+            so.FindProperty("tapHint").objectReferenceValue = hintGroup;
+            so.FindProperty("sparkleParent").objectReferenceValue = sparkles;
+            so.FindProperty("movesBonusBadge").objectReferenceValue = movesBonus;
+            SerializedProperty hudGroups = so.FindProperty("hudGroups");
+            hudGroups.arraySize = 1;
+            hudGroups.GetArrayElementAtIndex(0).objectReferenceValue = boosterBarGroup;
+            SerializedProperty list = so.FindProperty("rewards");
+            list.arraySize = rewards.Length;
+            for (int i = 0; i < rewards.Length; i++)
+            {
+                SerializedProperty r = list.GetArrayElementAtIndex(i);
+                r.FindPropertyRelative("earned").objectReferenceValue = rewards[i].earned;
+                r.FindPropertyRelative("locked").objectReferenceValue = rewards[i].locked;
+                r.FindPropertyRelative("disc").objectReferenceValue = rewards[i].disc;
+                r.FindPropertyRelative("token").objectReferenceValue = rewards[i].token;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            intro.gameObject.SetActive(false); // BoardView shows it at level start
+            return view;
+        }
+
+        private static StreakIntroView.Reward BuildReward(Transform row, Transform fx, int index)
+        {
+            var (label, icon, lockedHint) = IntroRewards[index];
+            RectTransform column = KitFactory.Rect($"Reward_{index + 1}", row, 74, 92);
+            column.anchorMin = column.anchorMax = new Vector2(0, 1);
+            column.pivot = new Vector2(0, 1);
+            column.anchoredPosition = new Vector2(index * (74 + 14), 0);
+
+            // Earned: glowing gold disc with the reward and a check badge, label in outlined white.
+            RectTransform earned = KitFactory.Rect("Earned", column);
+            KitFactory.Stretch(earned);
+            RectTransform disc = RewardDisc(earned, "reward_gold");
+            RewardContent(disc, icon, 30, 20, Color.white, KitStroke.Stroke);
+            RectTransform check = KitFactory.Rect("Check", disc, 24, 24);
+            check.anchorMin = check.anchorMax = check.pivot = Vector2.one;
+            check.anchoredPosition = new Vector2(8, 6);
+            check.gameObject.AddComponent<Image>().sprite = KitFactory.Sprite("badge_check");
+            check.GetComponent<Image>().raycastTarget = false;
+            RewardLabel(earned, label, 12, KitStroke.Stroke);
+
+            // Locked: dashed disc with a lock, and what it takes to earn it.
+            RectTransform locked = KitFactory.Rect("Locked", column);
+            KitFactory.Stretch(locked);
+            RectTransform lockedDisc = RewardDisc(locked, "reward_locked");
+            KitFactory.Icon(lockedDisc, "icon_lock", 22);
+            RewardLabel(locked, lockedHint, 11, KitStroke.None);
+            locked.gameObject.SetActive(false);
+
+            // Token that flies to the target: small gold disc with the same reward.
+            RectTransform token = KitFactory.Rect($"Token_{index + 1}", fx, 34, 34);
+            KitFactory.KitImage(token, "token_gold");
+            RewardContent(token, icon, 18, 11, UIColors.Navy, KitStroke.None);
+            token.gameObject.SetActive(false);
+
+            return new StreakIntroView.Reward { earned = earned.gameObject, locked = locked.gameObject, disc = disc, token = token };
+        }
+
+        private static RectTransform RewardDisc(Transform parent, string sprite)
+        {
+            RectTransform disc = KitFactory.Rect("Disc", parent, 62, 62);
+            disc.anchorMin = disc.anchorMax = new Vector2(0.5f, 1);
+            disc.pivot = new Vector2(0.5f, 1);
+            disc.anchoredPosition = Vector2.zero;
+            KitFactory.KitImage(disc, sprite);
+            return disc;
+        }
+
+        /// <summary>The reward's icon, or "+20" for the extra moves.</summary>
+        private static void RewardContent(Transform disc, string icon, float iconSize, float textSize, Color textColor, KitStroke stroke)
+        {
+            if (icon != null)
+            {
+                KitFactory.Icon(disc, icon, iconSize);
+                return;
+            }
+            TextMeshProUGUI text = KitFactory.Text(disc, $"+{BoardController.StreakBonusMoves}", KitFont.LuckiestGuy, textSize, textColor, stroke, name: "Bonus");
+            text.rectTransform.sizeDelta = new Vector2(60, textSize + 4);
+        }
+
+        private static void RewardLabel(Transform parent, string text, float size, KitStroke stroke)
+        {
+            TextMeshProUGUI label = KitFactory.Text(parent, text, KitFont.FredokaBold, size, Color.white, stroke);
+            RectTransform rt = label.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1);
+            rt.pivot = new Vector2(0.5f, 1);
+            rt.sizeDelta = new Vector2(84, 28);
+            rt.anchoredPosition = new Vector2(0, -66);
+            label.alignment = TextAlignmentOptions.Top;
+            label.textWrappingMode = TextWrappingModes.Normal;
+            label.lineSpacing = -12;
+        }
+
+        private static void HorizontalRow(RectTransform row, float spacing, bool fitWidth)
+        {
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = spacing;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            if (fitWidth)
+                row.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        }
+
+        /// <summary>
+        /// Gives the object its own canvas sorted above the board's tile sprites; with raycasts
+        /// it gets its own GraphicRaycaster, as a nested sorted canvas needs one for taps.
+        /// </summary>
+        private static void DrawAbove(RectTransform rt, int sortingOrder, bool raycasts = true)
+        {
+            var canvas = rt.gameObject.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = sortingOrder;
+            if (raycasts) rt.gameObject.AddComponent<GraphicRaycaster>();
+        }
+
+        /// <summary>
+        /// Deletes the old level banner canvas (replaced by the streak intro), after logging any
+        /// component outside it that still references something inside it.
+        /// </summary>
+        private static void DeleteOldBanner()
+        {
+            GameObject banner = null;
+            foreach (GameObject go in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+                if (go.name == OldBannerCanvas) banner = go;
+            if (banner == null) return;
+
+            foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (mb == null || mb.transform.IsChildOf(banner.transform)) continue;
+                var so = new SerializedObject(mb);
+                SerializedProperty p = so.GetIterator();
+                while (p.Next(true))
+                {
+                    if (p.propertyType != SerializedPropertyType.ObjectReference || p.objectReferenceValue == null) continue;
+                    Transform t = p.objectReferenceValue switch
+                    {
+                        Component c => c.transform,
+                        GameObject g => g.transform,
+                        _ => null,
+                    };
+                    if (t != null && t.IsChildOf(banner.transform))
+                        Debug.LogWarning($"[UIKit] {mb.GetType().Name} on {mb.name} referenced {p.propertyPath} in {OldBannerCanvas}; it is being deleted");
+                }
+            }
+            Object.DestroyImmediate(banner);
+        }
+
         // ─── Preview ─────────────────────────────────────────────────────────
 
         /// <summary>
@@ -292,6 +551,15 @@ namespace PuzzleParty.EditorTools.UIKit
             ((TextMeshProUGUI)so.FindProperty("uiElements.movesText").objectReferenceValue).text = level.Moves.ToString();
             var freeMove = (Button)so.FindProperty("uiElements.slotButton").objectReferenceValue;
             freeMove.GetComponent<BoosterButtonView>().SetLocked(true);
+
+            // -previewIntro: the streak intro at streak 2, waiting for the tap (mockup G2a).
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-previewIntro") >= 0)
+            {
+                var intro = (StreakIntroView)so.FindProperty("uiElements.streakIntro").objectReferenceValue;
+                intro.ShowWaitingForTap(2);
+                ((TextMeshProUGUI)so.FindProperty("uiElements.movesText").objectReferenceValue).text =
+                    (level.Moves + BoardController.StreakBonusMoves).ToString();
+            }
 
             // -previewSelect: also show the Free move selection on a tile, animations finished.
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-previewSelect") >= 0)

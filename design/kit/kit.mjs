@@ -137,6 +137,49 @@ export const SPRITES = [
     style: 'background:linear-gradient(180deg,rgba(160,215,255,0.55) 0%,rgba(160,215,255,0.15) 40%,rgba(10,30,60,0.3) 100%)',
   },
 
+  // Streak intro (G2a): tilted red ribbon across the screen. Stretched horizontally only.
+  {
+    name: 'ribbon_red', w: 120, h: 160,
+    style: `border-top:4px solid ${NAVY};border-bottom:4px solid ${NAVY};` +
+      'background:linear-gradient(180deg,#FF9A6B 0%,#FF6F6F 55%,#E9505E 100%)',
+    shadows: [
+      { inset: true, x: 0, y: -8, blur: 0, color: '#C83A4C' },
+      { x: 0, y: 8, blur: 0, color: NAVY },
+      { x: 0, y: 18, blur: 30, color: 'rgba(0,0,0,0.45)' },
+    ],
+    inner: GLOSS(0.55, '22%', '0%'),
+    slice: { l: 2, r: 2, ...vslice(160) },
+  },
+  // Earned streak reward (G2a): glowing gold coin-button; icon, "+20" and check badge on top.
+  {
+    name: 'reward_gold', w: 62, h: 62,
+    style: `border-radius:50%;border:4px solid ${NAVY};` +
+      'background:linear-gradient(180deg,#FFE98A 0%,#FFC83D 55%,#F2A500 100%)',
+    shadows: [
+      { inset: true, x: 0, y: -6, blur: 0, color: '#D48A00' },
+      { x: 0, y: 5, blur: 0, color: NAVY },
+      { x: 0, y: 0, blur: 20, spread: 6, color: 'rgba(255,233,138,0.8)' },
+    ],
+    inner: GLOSS(0.8, '30%', '14%'),
+  },
+  // Locked streak reward (G2a): dashed ring on a dim disc; lock icon on top.
+  {
+    name: 'reward_locked', w: 62, h: 62,
+    style: 'border-radius:50%;border:3px dashed rgba(255,255,255,0.9);background:rgba(23,50,92,0.35)',
+  },
+  // Green check badge on an earned reward (G2a).
+  {
+    name: 'badge_check', w: 24, h: 24,
+    style: `border-radius:50%;border:3px solid ${NAVY};background:#3DDC6A;display:flex;align-items:center;justify-content:center`,
+    inner: '<svg width="12" height="12" viewBox="0 0 24 24" style="display:block"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  },
+  // Reward token flying from the ribbon to its booster / the moves card (G2a).
+  {
+    name: 'token_gold', w: 34, h: 34,
+    style: `border-radius:50%;border:3px solid ${NAVY};background:#FFC83D`,
+    shadows: [{ x: 0, y: 0, blur: 16, spread: 6, color: 'rgba(255,233,138,0.85)' }],
+  },
+
   icon('map', '0 0 24 24',
     '<path d="M2.5 5.5l6-2 7 2 6-2v15l-6 2-7-2-6 2z" fill="#BFE6FF" stroke="#2FA4E7" stroke-width="1.8" stroke-linejoin="round"/>' +
     '<path d="M8.5 3.5v15M15.5 5.5v15" stroke="#2FA4E7" stroke-width="1.5"/>'),

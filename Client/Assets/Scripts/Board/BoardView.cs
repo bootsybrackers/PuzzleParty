@@ -124,236 +124,27 @@ namespace PuzzleParty.Board
 
         private IEnumerator ShowCompletePuzzle(int finalMovesCount, System.Action onComplete)
         {
-            // Board stays at full scale from the start - no scaling animation
-
-            // Prepare banner and wait one frame to ensure changes are applied
-            if (uiElements?.levelBanner != null)
+            StreakIntroView intro = uiElements?.streakIntro;
+            if (intro != null)
             {
-                // Set level name on banner
-                if (uiElements?.levelBannerText != null)
+                // Rewards fly in a fixed order: Peek, extra moves (moves card counts up), Free move.
+                var targets = new Transform[]
                 {
-                    uiElements.levelBannerText.text = $"{level.Name}";
-                }
-
-                // Set initial alpha to 0 for fade-in effect
-                CanvasGroup canvasGroup = uiElements.levelBanner.GetComponent<CanvasGroup>();
-                if (canvasGroup != null)
-                {
-                    canvasGroup.alpha = 0f;
-                }
-
-                // Get RectTransform and store original position
-                RectTransform rectTransform = uiElements.levelBanner.GetComponent<RectTransform>();
-                if (rectTransform != null)
-                {
-                    Vector2 originalAnchoredPos = rectTransform.anchoredPosition;
-
-                    // Position banner off-screen to the left (1200 pixels to ensure fully off-screen)
-                    Vector2 bannerStartAnchoredPos = originalAnchoredPos;
-                    bannerStartAnchoredPos.x -= 1200f;
-                    rectTransform.anchoredPosition = bannerStartAnchoredPos;
-
-                    // Wait one frame for changes to take effect
-                    yield return null;
-                }
+                    uiElements.completePuzzleButton != null ? uiElements.completePuzzleButton.transform : null,
+                    uiElements.movesText != null ? uiElements.movesText.transform.parent : null,
+                    uiElements.slotButton != null ? uiElements.slotButton.transform : null,
+                };
+                yield return intro.Play(currentStreak, targets, sparkleTrailEffectPrefab,
+                    i => i == 1 ? AnimateMovesCounter(finalMovesCount) : null);
             }
-
-            // Setup streak icons immediately (visible when banner slides in)
-            if (uiElements?.streakIcons != null && uiElements.streakIcons.Length == 3)
+            else
             {
-                Sprite lockSprite = Resources.Load<Sprite>("Images/Icon_ImageIcon_lock_00");
-
-                for (int i = 0; i < 3; i++)
-                {
-                    GameObject icon = uiElements.streakIcons[i];
-                    if (icon != null)
-                    {
-                        // Show icon at full scale
-                        icon.transform.localScale = Vector3.one;
-
-                        // Tint icon based on active/passive state
-                        Image img = icon.GetComponent<Image>();
-                        if (img != null)
-                        {
-                            img.color = (i < currentStreak) ? Color.white : new Color(0.5f, 0.5f, 0.5f, 1f);
-                        }
-
-                        // Ensure CanvasGroup is fully visible
-                        CanvasGroup iconCanvasGroup = icon.GetComponent<CanvasGroup>();
-                        if (iconCanvasGroup == null)
-                        {
-                            iconCanvasGroup = icon.AddComponent<CanvasGroup>();
-                        }
-                        iconCanvasGroup.alpha = 1f;
-
-                        // Remove any existing lock overlay
-                        Transform existingLock = icon.transform.Find("LockOverlay");
-                        if (existingLock != null)
-                        {
-                            Destroy(existingLock.gameObject);
-                        }
-
-                        // Add lock overlay on inactive icons
-                        if (i >= currentStreak && lockSprite != null)
-                        {
-                            GameObject lockObj = new GameObject("LockOverlay");
-                            lockObj.transform.SetParent(icon.transform, false);
-
-                            Image lockImg = lockObj.AddComponent<Image>();
-                            lockImg.sprite = lockSprite;
-                            lockImg.raycastTarget = false;
-
-                            RectTransform lockRect = lockObj.GetComponent<RectTransform>();
-                            // Center the lock on the icon
-                            lockRect.anchorMin = new Vector2(0.5f, 0.5f);
-                            lockRect.anchorMax = new Vector2(0.5f, 0.5f);
-                            lockRect.pivot = new Vector2(0.5f, 0.5f);
-                            lockRect.anchoredPosition = Vector2.zero;
-                            lockRect.sizeDelta = new Vector2(35f, 35f);
-                        }
-                    }
-                }
+                UpdateMovesDisplay(finalMovesCount);
             }
-
-            // Step 1: Slide in banner from left
-            if (uiElements?.levelBanner != null)
-            {
-                RectTransform rectTransform = uiElements.levelBanner.GetComponent<RectTransform>();
-                CanvasGroup canvasGroup = uiElements.levelBanner.GetComponent<CanvasGroup>();
-
-                // Ensure banner is fully visible (no fade)
-                if (canvasGroup != null)
-                {
-                    canvasGroup.alpha = 1f;
-                }
-
-                if (rectTransform != null)
-                {
-                    // Calculate the target position (slide back to original position)
-                    Vector2 targetAnchoredPos = rectTransform.anchoredPosition;
-                    targetAnchoredPos.x += 1200f; // Move from left to original position
-
-                    // Slide in the banner with smooth easing
-                    rectTransform.DOAnchorPos(targetAnchoredPos, 0.6f).SetEase(Ease.OutBack);
-                }
-            }
-
-            // Wait for banner slide-in to complete
-            yield return new WaitForSeconds(0.6f);
-
-            // Keep banner visible for a moment
-            yield return new WaitForSeconds(0.5f);
-
-            // Animate powerup unlocks (icon to button/text effects), in a fixed presentation
-            // order regardless of which combination is active: painting, then extra moves,
-            // then the glove.
-            if (currentStreak >= 1 && uiElements.streakIcons != null && uiElements.streakIcons.Length > 0)
-            {
-                // Painting unlock animation (streak >= 1)
-                if (uiElements.completePuzzleButton != null)
-                {
-                    yield return StartCoroutine(AnimateIconToTarget(uiElements.streakIcons[0], uiElements.completePuzzleButton.transform));
-                }
-            }
-
-            if (currentStreak >= 2 && uiElements.streakIcons != null && uiElements.streakIcons.Length > 1)
-            {
-                // Moves bonus animation (streak >= 2): fly the icon in, then count the moves
-                // display up from its original value to the boosted total.
-                if (uiElements.movesText != null)
-                {
-                    yield return StartCoroutine(AnimateIconToTarget(uiElements.streakIcons[1], uiElements.movesText.transform));
-                    yield return StartCoroutine(AnimateMovesCounter(finalMovesCount));
-                }
-            }
-
-            if (currentStreak >= 3 && uiElements.streakIcons != null && uiElements.streakIcons.Length > 2)
-            {
-                // Slot (glove) unlock animation (streak >= 3)
-                if (uiElements.slotButton != null)
-                {
-                    yield return StartCoroutine(AnimateIconToTarget(uiElements.streakIcons[2], uiElements.slotButton.transform));
-                }
-            }
-
-            // Step 2: Slide out banner to the left
-            if (uiElements?.levelBanner != null)
-            {
-                RectTransform rectTransform = uiElements.levelBanner.GetComponent<RectTransform>();
-                CanvasGroup exitCanvasGroup = uiElements.levelBanner.GetComponent<CanvasGroup>();
-
-                if (rectTransform != null)
-                {
-                    Vector2 exitPos = rectTransform.anchoredPosition;
-                    exitPos.x -= 1200f;
-
-                    rectTransform.DOAnchorPos(exitPos, 0.5f)
-                        .SetEase(Ease.InBack)
-                        .OnComplete(() =>
-                        {
-                            if (exitCanvasGroup != null) exitCanvasGroup.alpha = 0f;
-                        });
-                }
-            }
-
-            // Wait for banner exit animation to complete
-            yield return new WaitForSeconds(0.5f);
 
             // Brief pause before scrambling
-            yield return new WaitForSeconds(0.3f);
-
-            // Signal that we're ready to scramble
+            yield return new WaitForSeconds(0.2f);
             onComplete?.Invoke();
-        }
-
-        private IEnumerator AnimateIconToTarget(GameObject sourceIcon, Transform target)
-        {
-            if (sourceIcon == null || target == null)
-            {
-                yield break;
-            }
-
-            // Get the canvas to parent sparkles to
-            Canvas canvas = uiElements.levelBanner.GetComponentInParent<Canvas>();
-            Transform sparkleParent = canvas != null ? canvas.transform : uiElements.levelBanner.transform.parent;
-
-            // Get source and target positions
-            RectTransform sourceRect = sourceIcon.GetComponent<RectTransform>();
-            Vector3 sourcePos = sourceRect != null ? sourceRect.position : sourceIcon.transform.position;
-
-            // Convert target position to the sparkle canvas coordinate space
-            Vector3 targetPos;
-            Canvas targetCanvas = target.GetComponentInParent<Canvas>();
-            if (targetCanvas != null && targetCanvas.renderMode != RenderMode.ScreenSpaceOverlay && canvas.renderMode == RenderMode.ScreenSpaceOverlay)
-            {
-                Camera targetCam = targetCanvas.worldCamera ?? Camera.main;
-                Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(targetCam, target.position);
-                targetPos = new Vector3(screenPoint.x, screenPoint.y, 0f);
-            }
-            else
-            {
-                targetPos = target.position;
-            }
-
-            // Instantiate sparkle trail effect
-            bool trailComplete = false;
-
-            if (sparkleTrailEffectPrefab != null)
-            {
-                SparkleTrailEffect trail = Instantiate(sparkleTrailEffectPrefab);
-                trail.Play(sourcePos, targetPos, sparkleParent, target, () => { trailComplete = true; });
-            }
-            else
-            {
-                Debug.LogWarning("SparkleTrailEffect prefab not assigned, skipping sparkle trail");
-                trailComplete = true;
-            }
-
-            // Wait for the trail to complete
-            while (!trailComplete)
-            {
-                yield return null;
-            }
         }
 
         /// <summary>

@@ -20,6 +20,9 @@ namespace PuzzleParty.Board
 
     public class BoardController : MonoBehaviour
     {
+        /// <summary>Extra moves for a streak of 2 or more (streak intro's middle reward).</summary>
+        public const int StreakBonusMoves = 20;
+
         [SerializeField]
         private LevelUIElements uiElements;
 
@@ -185,7 +188,7 @@ namespace PuzzleParty.Board
             // once the banner sequence reaches the moves icon - see BoardView.StartAnimation.
             if (currentStreak >= 2)
             {
-                boardManager.AddMoves(20);
+                boardManager.AddMoves(StreakBonusMoves);
             }
 
             // Start the animation sequence with welcome text and scaling
