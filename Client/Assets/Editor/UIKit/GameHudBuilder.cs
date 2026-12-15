@@ -114,7 +114,15 @@ namespace PuzzleParty.EditorTools.UIKit
             boardRect.SetParent(boardArea, false);
             KitFactory.Stretch(boardRect);
             var boardImage = board.GetComponent<Image>();
-            if (boardImage != null) boardImage.enabled = false;
+            if (boardImage != null)
+            {
+                // Drop the old asset pack's frame sprite. Through SerializedObject: once the asset
+                // is deleted, Image.sprite already reads null and assigning null is a no-op.
+                var imageSo = new SerializedObject(boardImage);
+                imageSo.FindProperty("m_Sprite").objectReferenceValue = null;
+                imageSo.ApplyModifiedPropertiesWithoutUndo();
+                boardImage.enabled = false;
+            }
 
             var so = new SerializedObject(controller);
             so.FindProperty("uiElements.movesText").objectReferenceValue = moves;

@@ -87,3 +87,6 @@ Each phase leaves the game playable: old screens are swapped out one at a time.
    Scene fades are navy instead of black; the debug panel uses the kit colours.
 8. **Cleanup:** delete the atlas code and art, unused sprites and the old Layer Lab assets.
    Update CLAUDE.md.
+   **Done**: removed `MainMenuView`/`LevelMarkerView`, `StartScene`, the Layer Lab pack (both
+   `Resources/Images/UI` and the parked `Editor/UnusedAssetPacks`), and every asset not reachable
+   from the build scenes, the kit or a `Resources.Load` path. CLAUDE.md documents the builders.

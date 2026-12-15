@@ -35,10 +35,20 @@ The Unity project is located in the `Client/` directory.
 - Open Unity Hub and add the `Client/` directory as a Unity project
 - Alternatively, open `Client/PuzzleParty.sln` in Unity Editor
 
-**Main Scenes:**
-- `Client/Assets/Scenes/GameScene.unity` - Primary game scene
-- `Client/Assets/Scenes/GameSceneTest.unity` - Test scene
-- `Client/Assets/Scenes/GameSceneTestGUI.unity` - GUI test scene
+**Scenes** (in build order): `SplashScene`, `LoadingScene`, `MainMenuScene`, `GameScene`, all in
+`Client/Assets/Scenes/`. `UIKitTest.unity` is a dev scene showing the UI kit's pieces.
+
+**UI is generated - don't hand-edit the scenes' UI.** Editor builders in `Client/Assets/Editor/UIKit/`
+rebuild each scene's canvases from code (menu *PuzzleParty > UI Kit*, or batch mode with
+`-executeMethod <Builder>.BuildBatch`):
+- `GameHudBuilder` - GameScene HUD, streak intro, and (via `GameEndOverlayBuilder`) win/fail screens
+- `MainMenuBuilder` - departures board main menu, postcards collection, map-complete overlays
+- `BootScreensBuilder` - splash and loading
+- `UIKitBuilder` - the kit prefabs and `UIKitTest`
+
+Kit sprites are baked from CSS specs in `design/kit/kit.mjs` (`node bake.mjs <name>`) into
+`Client/Assets/UI/Sprites/Kit/`; the importer sets 9-slice borders from `kit-manifest.json`.
+The design reference is `design/PLAN.md`.
 
 ### Server API
 
@@ -86,7 +96,7 @@ The client follows a layered architecture with service-based dependency injectio
    - `Tile` - Individual tile behavior with drag-and-drop mechanics
 
 2. **Level Layer** (`Client/Assets/Scripts/Level/`)
-   - `LevelService` - Loads levels from StreamingAssets
+   - `LevelService` - Loads levels from `Resources/Levels` (works on Android, unlike StreamingAssets)
    - `Level` - Data model for level information
    - `LevelConf` - Configuration schema (rows, columns, moves, holes)
 
@@ -95,9 +105,9 @@ The client follows a layered architecture with service-based dependency injectio
    - `Progression` - Stores lastBeatenLevel and coins
 
 **Level Data Structure:**
-- Levels are stored in `Client/Assets/StreamingAssets/levels/levelX/`
+- Levels are stored in `Client/Assets/Resources/Levels/levelX/`
 - Each level contains:
-  - `levelX.json` - Configuration (name, rows, columns, moves, holes)
+  - `levelX.json` - Configuration (id, name, country, fact, rows, columns, moves, holes, game mode, locked tiles, ice rows)
   - `levelX.png` - The image to be split into puzzle tiles
 
 **Tile Movement:**
@@ -145,7 +155,7 @@ The server follows clean architecture principles with clear separation of concer
 
 ### Adding New Levels
 To add a new level to the game:
-1. Create a new directory: `Client/Assets/StreamingAssets/levels/levelX/`
+1. Create a new directory: `Client/Assets/Resources/Levels/levelX/`
 2. Add `levelX.png` (the puzzle image)
-3. Add `levelX.json` with structure: `{"name": "...", "rows": "N", "columns": "N", "moves": "N", "holes": "N"}`
+3. Add `levelX.json` like the existing ones: `{"id": N, "name": "...", "country": "XX", "fact": "...", "rows": N, "columns": N, "moves": N, "holes": N, "game_mode": "slide", "locked_tiles": [], "ice_rows": []}` (the name, country and fact show on the postcard)
 4. The `LevelService` will automatically load it based on player progression
