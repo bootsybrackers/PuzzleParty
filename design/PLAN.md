@@ -56,6 +56,8 @@ Each phase leaves the game playable: old screens are swapped out one at a time.
    Map display names: Europe / United States / South America.
 2. **In game (G2):** top bar (empty left slot, city title + level pill, moves card), board frame,
    booster bar with Peek and Free move (locked / available / used), selected-tile style.
+   **Done**: built into GameScene by `GameHudBuilder` (PuzzleParty > UI Kit > Build Game HUD).
+   The board now measures itself from the frame instead of a fixed 4x6 world size.
 3. **Streak intro (G2a):** replaces the level-banner sequence in `BoardView.ShowCompletePuzzle`.
    Reuse the fly-to-target animation; "+20" lands on the moves card.
 4. **Postcard collected (G3):** replaces the success panel of `GameEndOverlayController`: postcard

@@ -35,8 +35,17 @@ namespace PuzzleParty.Board.Effects
         [SerializeField] private float pulseDuration = 0.75f;
         [SerializeField] private float colorPulseDuration = 0.9f;
 
-        private const float BOARD_W = 4f;
-        private const float BOARD_H = 6f;
+        // Board size in world units; BoardView sets the real size before Play().
+        private float boardWidth = 4f;
+        private float boardHeight = 6f;
+        private bool built;
+
+        public void SetBoardSize(float width, float height)
+        {
+            boardWidth = width;
+            boardHeight = height;
+        }
+
         private const string GLOW_SPRITE_PATH = "Images/Effects/sparkle_glow";
 
         private SpriteRenderer[] coreBorders;
@@ -44,8 +53,11 @@ namespace PuzzleParty.Board.Effects
         private SpriteRenderer[] cornerBlobs;
         private Tween[] allTweens;
 
-        private void Awake()
+        // Built on first Play (not Awake) so it uses the size from SetBoardSize.
+        private void Build()
         {
+            if (built) return;
+            built = true;
             Sprite glowSprite = Resources.Load<Sprite>(GLOW_SPRITE_PATH);
             if (glowSprite == null) glowSprite = CreateFallbackGlowSprite();
 
@@ -57,15 +69,15 @@ namespace PuzzleParty.Board.Effects
         private void BuildCoreBorder()
         {
             float half = borderThickness * 0.5f;
-            float hw = BOARD_W * 0.5f;
-            float hh = BOARD_H * 0.5f;
+            float hw = boardWidth * 0.5f;
+            float hh = boardHeight * 0.5f;
 
             // (localPos, scaleXY) for top, bottom, left, right
             (Vector3 pos, Vector3 scale)[] layout = {
-                (new Vector3(0f,  hh + half, 0f), new Vector3(BOARD_W + borderThickness * 2f, borderThickness, 1f)),
-                (new Vector3(0f, -hh - half, 0f), new Vector3(BOARD_W + borderThickness * 2f, borderThickness, 1f)),
-                (new Vector3(-hw - half, 0f, 0f), new Vector3(borderThickness, BOARD_H, 1f)),
-                (new Vector3( hw + half, 0f, 0f), new Vector3(borderThickness, BOARD_H, 1f)),
+                (new Vector3(0f,  hh + half, 0f), new Vector3(boardWidth + borderThickness * 2f, borderThickness, 1f)),
+                (new Vector3(0f, -hh - half, 0f), new Vector3(boardWidth + borderThickness * 2f, borderThickness, 1f)),
+                (new Vector3(-hw - half, 0f, 0f), new Vector3(borderThickness, boardHeight, 1f)),
+                (new Vector3( hw + half, 0f, 0f), new Vector3(borderThickness, boardHeight, 1f)),
             };
 
             coreBorders = new SpriteRenderer[4];
@@ -86,8 +98,8 @@ namespace PuzzleParty.Board.Effects
 
         private void BuildEdgeGlow(Sprite glowSprite)
         {
-            float hw = BOARD_W * 0.5f;
-            float hh = BOARD_H * 0.5f;
+            float hw = boardWidth * 0.5f;
+            float hh = boardHeight * 0.5f;
 
             var blobs = new System.Collections.Generic.List<SpriteRenderer>();
 
@@ -123,8 +135,8 @@ namespace PuzzleParty.Board.Effects
 
         private void BuildCornerAccents(Sprite glowSprite)
         {
-            float hw = BOARD_W * 0.5f;
-            float hh = BOARD_H * 0.5f;
+            float hw = boardWidth * 0.5f;
+            float hh = boardHeight * 0.5f;
 
             Vector3[] corners = {
                 new Vector3(-hw, hh, 0f), new Vector3(hw, hh, 0f),
@@ -149,6 +161,7 @@ namespace PuzzleParty.Board.Effects
 
         public void Play()
         {
+            Build();
             gameObject.SetActive(true);
 
             var tweens = new System.Collections.Generic.List<Tween>();
@@ -194,6 +207,7 @@ namespace PuzzleParty.Board.Effects
 
         public void Stop(System.Action onComplete = null)
         {
+            Build();
             KillTweens();
 
             var allRenderers = new System.Collections.Generic.List<SpriteRenderer>();

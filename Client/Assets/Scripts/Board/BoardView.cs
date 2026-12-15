@@ -36,6 +36,11 @@ namespace PuzzleParty.Board
         private int tilePixelHeight;
         private float desiredTileWorldWidth;
         private float desiredTileWorldHeight;
+        private Vector2 boardWorldSize;
+
+        // Puzzle images are 2:3 (1024x1536); see TileFactory.TEXTURE_WIDTH/HEIGHT.
+        private const float BoardAspect = 2f / 3f;
+        private static readonly Vector2 FallbackBoardWorldSize = new Vector2(4f, 6f);
 
         public void Setup(Level level, BoardTile[][] initialBoard, LevelUIElements uiElements, int currentStreak)
         {
@@ -56,14 +61,11 @@ namespace PuzzleParty.Board
             tilePixelWidth = TileFactory.TEXTURE_WIDTH / cols;
             tilePixelHeight = TileFactory.TEXTURE_HEIGHT / rows;
 
-            // Calculate tile world size to keep board dimensions constant
-            // For 4x7: width=4.0/4=1.0, height=7.0/7=1.0 (square tiles)
-            // For 3x5: width=4.0/3=1.33, height=7.0/5=1.4 (slightly rectangular)
-            const float DESIRED_BOARD_WIDTH = 4.0f;
-            const float DESIRED_BOARD_HEIGHT = 6.0f; // matches 1024x1536 (2:3) source images
-
-            desiredTileWorldWidth = DESIRED_BOARD_WIDTH / cols;
-            desiredTileWorldHeight = DESIRED_BOARD_HEIGHT / rows;
+            // The board fills this object's rect (the frame in the HUD) at the image's 2:3
+            // aspect; tiles split it evenly, so they're slightly rectangular on e.g. 3x5 grids.
+            boardWorldSize = MeasureBoardWorldSize();
+            desiredTileWorldWidth = boardWorldSize.x / cols;
+            desiredTileWorldHeight = boardWorldSize.y / rows;
 
             iceSystem.SetGridInfo(transform, cols, rows, desiredTileWorldWidth, desiredTileWorldHeight);
 
@@ -92,6 +94,27 @@ namespace PuzzleParty.Board
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// The largest 2:3 area that fits in this object's RectTransform, in world units. The
+        /// canvas is in camera mode, so the rect's corners are world positions.
+        /// </summary>
+        private Vector2 MeasureBoardWorldSize()
+        {
+            var rect = transform as RectTransform;
+            if (rect == null) return FallbackBoardWorldSize;
+
+            Canvas.ForceUpdateCanvases(); // apply layout (frame aspect fitter) before measuring
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            float width = Vector3.Distance(corners[0], corners[3]);
+            float height = Vector3.Distance(corners[0], corners[1]);
+            if (width <= 0f || height <= 0f) return FallbackBoardWorldSize;
+
+            if (width / height > BoardAspect) width = height * BoardAspect;
+            else height = width / BoardAspect;
+            return new Vector2(width, height);
         }
 
         public void StartAnimation(int finalMovesCount, System.Action onComplete)
@@ -805,10 +828,8 @@ namespace PuzzleParty.Board
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 1000; // Above everything
 
-            // Add CanvasScaler for proper scaling
-            CanvasScaler scaler = overlayObj.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1080, 1920);
+            // No CanvasScaler: canvas units are screen pixels, so the image below can be
+            // placed exactly over the board.
 
             // Add GraphicRaycaster for interaction blocking
             overlayObj.AddComponent<GraphicRaycaster>();
@@ -831,20 +852,16 @@ namespace PuzzleParty.Board
             puzzleImage.preserveAspect = true;
 
             RectTransform imageRect = imageObj.GetComponent<RectTransform>();
-            // Center the image and use the actual board dimensions
-            imageRect.anchorMin = new Vector2(0.5f, 0.5f);
-            imageRect.anchorMax = new Vector2(0.5f, 0.5f);
+            // Cover the board exactly: project its world rect to screen pixels.
+            Camera cam = Camera.main;
+            Vector3 half = new Vector3(boardWorldSize.x / 2f, boardWorldSize.y / 2f, 0f);
+            Vector2 screenMin = cam.WorldToScreenPoint(transform.position - half);
+            Vector2 screenMax = cam.WorldToScreenPoint(transform.position + half);
+            imageRect.anchorMin = Vector2.zero;
+            imageRect.anchorMax = Vector2.zero;
             imageRect.pivot = new Vector2(0.5f, 0.5f);
-
-            // Calculate size to match board dimensions
-            // Board is 4.0 width x 6.0 height in world units
-            // Convert to screen pixels based on camera
-            float pixelsPerUnit = Screen.height / (Camera.main.orthographicSize * 2);
-            float boardWidthPixels = 4.0f * pixelsPerUnit;
-            float boardHeightPixels = 6.0f * pixelsPerUnit;
-
-            imageRect.sizeDelta = new Vector2(boardWidthPixels, boardHeightPixels);
-            imageRect.anchoredPosition = Vector2.zero;
+            imageRect.sizeDelta = screenMax - screenMin;
+            imageRect.anchoredPosition = (screenMin + screenMax) / 2f;
 
             // Fade in animation
             CanvasGroup canvasGroup = overlayObj.AddComponent<CanvasGroup>();
@@ -869,6 +886,7 @@ namespace PuzzleParty.Board
         {
             if (boardShineEffectPrefab == null) return;
             activeShineEffect = Instantiate(boardShineEffectPrefab, transform.position, Quaternion.identity);
+            activeShineEffect.SetBoardSize(boardWorldSize.x, boardWorldSize.y);
             activeShineEffect.Play();
         }
 
@@ -891,8 +909,10 @@ namespace PuzzleParty.Board
             if (!tileObjects.TryGetValue(key, out GameObject tileObj)) return;
             if (tileSelectEffectPrefab == null) return;
 
+            Vector3 liftedWorldPos = LiftTile(tileObj);
+
             activeSelectEffect = Instantiate(tileSelectEffectPrefab);
-            activeSelectEffect.Play(tileObj.transform.position, desiredTileWorldWidth, desiredTileWorldHeight);
+            activeSelectEffect.Play(liftedWorldPos, desiredTileWorldWidth * SelectedTileScale, desiredTileWorldHeight * SelectedTileScale);
         }
 
         public void ClearTileSelection()
@@ -902,6 +922,51 @@ namespace PuzzleParty.Board
                 activeSelectEffect.Stop();
                 activeSelectEffect = null;
             }
+            DropLiftedTile();
+        }
+
+        // Selected tile "picked up" (mockup G2): slightly bigger, raised, drawn above its neighbours.
+        private const float SelectedTileScale = 1.05f;
+        private const float SelectedTileLift = 0.05f; // fraction of tile height
+        private const int SelectedTileSortingOrder = 15;
+        private GameObject liftedTile;
+        private Vector3 liftedTileLocalPos;
+        private Vector3 liftedTileLocalScale;
+        private int liftedTileSortingOrder;
+
+        /// <summary>Lifts the tile and returns the world position it rises to.</summary>
+        private Vector3 LiftTile(GameObject tileObj)
+        {
+            DropLiftedTile();
+            liftedTile = tileObj;
+            liftedTileLocalPos = tileObj.transform.localPosition;
+            liftedTileLocalScale = tileObj.transform.localScale;
+
+            var sr = tileObj.GetComponent<SpriteRenderer>();
+            if (sr != null)
+            {
+                liftedTileSortingOrder = sr.sortingOrder;
+                sr.sortingOrder = SelectedTileSortingOrder;
+            }
+
+            float liftWorld = desiredTileWorldHeight * SelectedTileLift;
+            Vector3 targetLocal = liftedTileLocalPos + new Vector3(0f, liftWorld / transform.lossyScale.y, 0f);
+            tileObj.transform.DOKill();
+            tileObj.transform.DOLocalMove(targetLocal, 0.12f).SetEase(Ease.OutQuad).SetLink(tileObj);
+            tileObj.transform.DOScale(liftedTileLocalScale * SelectedTileScale, 0.12f).SetEase(Ease.OutBack).SetLink(tileObj);
+            return tileObj.transform.position + new Vector3(0f, liftWorld, 0f);
+        }
+
+        /// <summary>Puts a lifted tile straight back (immediately: a swap may animate it next).</summary>
+        private void DropLiftedTile()
+        {
+            if (liftedTile == null) return;
+            liftedTile.transform.DOKill();
+            liftedTile.transform.localPosition = liftedTileLocalPos;
+            liftedTile.transform.localScale = liftedTileLocalScale;
+            var sr = liftedTile.GetComponent<SpriteRenderer>();
+            if (sr != null) sr.sortingOrder = liftedTileSortingOrder;
+            liftedTile = null;
         }
 
         public void AnimateTileSwap(BoardTile tile1, BoardTile tile2, System.Action onComplete)

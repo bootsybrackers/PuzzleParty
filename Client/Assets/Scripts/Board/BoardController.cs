@@ -144,6 +144,7 @@ namespace PuzzleParty.Board
             }
 
             Debug.Log($"[BoardController] Loading level {currentLevel.Id}");
+            SetupTopBar();
             backendSync?.TrackEvent("game_start", new Dictionary<string, string> { { "level", currentLevel.Id.ToString() } });
             boardManager = new BoardManager(currentLevel);
             boardManager.Init();
@@ -174,15 +175,9 @@ namespace PuzzleParty.Board
             SetupPowerUpButton();
             SetupSlotButton();
 
-            // Enable powerup buttons based on streak
-            if (uiElements.completePuzzleButton != null)
-            {
-                uiElements.completePuzzleButton.gameObject.SetActive(currentStreak >= 1);
-            }
-            if (uiElements.slotButton != null)
-            {
-                uiElements.slotButton.gameObject.SetActive(currentStreak >= 3);
-            }
+            // Unlock boosters based on streak: Peek at 1, Free move at 3
+            SetBoosterLocked(uiElements.completePuzzleButton, currentStreak < 1);
+            SetBoosterLocked(uiElements.slotButton, currentStreak < 3);
 
             // Apply moves bonus if streak >= 2. Applied to the underlying move count now
             // (gameplay is locked until the banner sequence below finishes anyway), but the
@@ -423,11 +418,7 @@ namespace PuzzleParty.Board
             // Mark as used
             hasUsedCompletePuzzle = true;
 
-            // Disable button
-            if (uiElements.completePuzzleButton != null)
-            {
-                uiElements.completePuzzleButton.interactable = false;
-            }
+            SetBoosterUsed(uiElements.completePuzzleButton);
 
             // Disable input during power-up
             inputHandler.DisableInput();
@@ -437,6 +428,45 @@ namespace PuzzleParty.Board
             {
                 inputHandler.EnableInput();
             });
+        }
+
+        /// <summary>City name, level pill and the map's background art.</summary>
+        void SetupTopBar()
+        {
+            if (uiElements.levelTitleText != null)
+                uiElements.levelTitleText.text = currentLevel.Name;
+            if (uiElements.levelNumberText != null)
+                uiElements.levelNumberText.text = $"Level {currentLevel.Id}";
+
+            if (uiElements.backgroundArt != null)
+            {
+                IMapService mapService = ServiceLocator.GetInstance().Get<MapService>();
+                foreach (Map map in mapService.GetAllMaps())
+                {
+                    if (!map.ContainsLevel(currentLevel.Id)) continue;
+                    Sprite art = Resources.Load<Sprite>($"Images/Maps/map_{map.id}");
+                    if (art != null) uiElements.backgroundArt.SetSprite(art);
+                    break;
+                }
+            }
+        }
+
+        // Boosters keep their place in the redesigned HUD (BoosterButtonView) and show
+        // locked / used states; buttons without one (old HUD) are hidden while locked.
+        static void SetBoosterLocked(Button button, bool locked)
+        {
+            if (button == null) return;
+            var view = button.GetComponent<BoosterButtonView>();
+            if (view != null) view.SetLocked(locked);
+            else button.gameObject.SetActive(!locked);
+        }
+
+        static void SetBoosterUsed(Button button)
+        {
+            if (button == null) return;
+            var view = button.GetComponent<BoosterButtonView>();
+            if (view != null) view.SetInteractable(false);
+            else button.interactable = false;
         }
 
         void CheckAndUnlockTiles()
@@ -484,8 +514,7 @@ namespace PuzzleParty.Board
             if (hasUsedSlot || isSwapModeActive) return;
 
             hasUsedSlot = true;
-            if (uiElements.slotButton != null)
-                uiElements.slotButton.interactable = false;
+            SetBoosterUsed(uiElements.slotButton);
 
             isSwapModeActive = true;
             swapFirstTile = null;

@@ -393,6 +393,20 @@
       "border": null
     },
     {
+      "name": "overlay_play",
+      "size": {
+        "w": 8,
+        "h": 211
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
       "name": "panel_navy",
       "size": {
         "w": 120,

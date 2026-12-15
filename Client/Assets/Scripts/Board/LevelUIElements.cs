@@ -9,6 +9,11 @@ namespace PuzzleParty.Levels
     {
         public TextMeshProUGUI movesText;
 
+        [Header("Top Bar")]
+        public TextMeshProUGUI levelTitleText;   // city name
+        public TextMeshProUGUI levelNumberText;  // "Level 27" pill
+        public PuzzleParty.UI.Kit.KitCoverImage backgroundArt; // current map's art
+
         [Header("Level Banner")]
         public GameObject levelBanner;
         public TextMeshProUGUI levelBannerText;

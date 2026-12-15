@@ -130,6 +130,13 @@ export const SPRITES = [
     inner: '<div style="position:absolute;left:0;right:0;top:10px;height:1px;background:#050506"></div>',
   },
 
+  // Full-screen tint over the map art, stretched to the screen (vertical gradient only).
+  // In game (G2, G2a).
+  {
+    name: 'overlay_play', w: 8, h: 211,
+    style: 'background:linear-gradient(180deg,rgba(160,215,255,0.55) 0%,rgba(160,215,255,0.15) 40%,rgba(10,30,60,0.3) 100%)',
+  },
+
   icon('map', '0 0 24 24',
     '<path d="M2.5 5.5l6-2 7 2 6-2v15l-6 2-7-2-6 2z" fill="#BFE6FF" stroke="#2FA4E7" stroke-width="1.8" stroke-linejoin="round"/>' +
     '<path d="M8.5 3.5v15M15.5 5.5v15" stroke="#2FA4E7" stroke-width="1.5"/>'),

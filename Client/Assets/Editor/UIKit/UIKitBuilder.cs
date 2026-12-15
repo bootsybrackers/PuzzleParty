@@ -324,37 +324,50 @@ namespace PuzzleParty.EditorTools.UIKit
         // ─── Preview ─────────────────────────────────────────────────────────
 
         /// <summary>
-        /// Renders the open scene's KitCanvas to a PNG at 3x the design size (1170x2532).
-        /// Changes the canvas to camera mode to do so: don't save the scene afterwards.
+        /// Renders the open scene's first canvas to a PNG at 3x the design size (1170x2532).
+        /// Changes the canvas and camera to do so: don't save the scene afterwards.
         /// </summary>
         public static void RenderPreview(string outPath)
         {
-            const int scale = 3;
-            int width = (int)DesignWidth * scale, height = (int)DesignHeight * scale;
+            Camera cam = PreparePreview(Object.FindFirstObjectByType<Canvas>());
+            CapturePreview(cam, outPath);
+        }
 
-            var canvas = Object.FindFirstObjectByType<Canvas>();
-            var scaler = canvas.GetComponent<CanvasScaler>();
-            var cam = new GameObject("PreviewCamera").AddComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = Color.black;
-            cam.orthographic = true;
-            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
-            cam.targetTexture = rt;
+        public const int PreviewScale = 3;
 
-            canvas.renderMode = RenderMode.ScreenSpaceCamera;
-            canvas.worldCamera = cam;
-            canvas.planeDistance = 10;
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
-            scaler.scaleFactor = scale;
-
-            for (int i = 0; i < 3; i++)
+        /// <summary>
+        /// Points the canvas at a 3x render texture sized to the design artboard. Keeps the
+        /// canvas's own camera if it is in camera mode (world-space content such as board tiles
+        /// is placed relative to it). Lay out anything size-dependent after this.
+        /// </summary>
+        public static Camera PreparePreview(Canvas canvas)
+        {
+            int width = (int)DesignWidth * PreviewScale, height = (int)DesignHeight * PreviewScale;
+            Camera cam = canvas.renderMode == RenderMode.ScreenSpaceCamera ? canvas.worldCamera : null;
+            if (cam == null)
             {
-                Canvas.ForceUpdateCanvases();
-                foreach (TMP_Text t in Object.FindObjectsByType<TMP_Text>(FindObjectsSortMode.None))
-                    t.ForceMeshUpdate(true, true);
-                LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);
+                cam = new GameObject("PreviewCamera").AddComponent<Camera>();
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = Color.black;
+                cam.orthographic = true;
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = cam;
+                canvas.planeDistance = 10;
             }
-            Canvas.ForceUpdateCanvases();
+            cam.targetTexture = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+            scaler.scaleFactor = PreviewScale;
+            RefreshLayout(canvas);
+            return cam;
+        }
+
+        public static void CapturePreview(Camera cam, string outPath)
+        {
+            RefreshLayout(Object.FindFirstObjectByType<Canvas>());
+            RenderTexture rt = cam.targetTexture;
+            int width = rt.width, height = rt.height;
 
             cam.Render();
             RenderTexture.active = rt;
@@ -367,7 +380,19 @@ namespace PuzzleParty.EditorTools.UIKit
             Debug.Log($"[UIKit] Preview written to {outPath}");
         }
 
-        private static string GetArg(string name)
+        private static void RefreshLayout(Canvas canvas)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                Canvas.ForceUpdateCanvases();
+                foreach (TMP_Text t in Object.FindObjectsByType<TMP_Text>(FindObjectsSortMode.None))
+                    t.ForceMeshUpdate(true, true);
+                LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);
+            }
+            Canvas.ForceUpdateCanvases();
+        }
+
+        public static string GetArg(string name)
         {
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)
