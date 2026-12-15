@@ -26,5 +26,9 @@ namespace PuzzleParty.Levels
         public List<(int row, int column)> LockedTiles {get;set;} = new List<(int row, int column)>();
         public List<int> IceRows { get; set; } = new List<int>();
         public GameMode GameMode { get; set; } = GameMode.Slide;
+
+        // Postcard content (see LevelConf).
+        public string Country { get; set; }
+        public string Fact { get; set; }
     }
 }

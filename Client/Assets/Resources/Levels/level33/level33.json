@@ -7,5 +7,7 @@
     "name": "Montevideo",
     "game_mode": "slide",
     "locked_tiles": [],
-    "ice_rows": []
+    "ice_rows": [],
+    "country": "UY",
+    "fact": "Montevideo hosted the very first football World Cup, in 1930!"
 }

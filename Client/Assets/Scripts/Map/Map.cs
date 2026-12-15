@@ -10,6 +10,9 @@ namespace PuzzleParty.Maps
         public int startLevel;
         public int endLevel;
         public string theme;
+        public string displayName; // short name for titles ("South America"); falls back to name
+
+        public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;
 
         public int TotalLevels => endLevel - startLevel + 1;
 

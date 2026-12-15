@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using PuzzleParty.EGP;
 using PuzzleParty.Maps;
 using PuzzleParty.Levels;
+using PuzzleParty.Postcards;
 using PuzzleParty.Progressions;
 
 namespace PuzzleParty.Service
@@ -49,7 +50,10 @@ namespace PuzzleParty.Service
         // Here you configure every service the game needs
         var progressionService = new ProgressionService();
         Register(progressionService);
-        Register(new LevelService());
+        var levelService = new LevelService();
+        Register(levelService);
+        Register(new PostcardService(levelService, progressionService));
+        Register(new LevelResultService());
         Register(new SceneLoader());
         Register(new MapService());
         Register(new TransitionService());

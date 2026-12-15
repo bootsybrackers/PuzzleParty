@@ -4,5 +4,7 @@
     "moves": 100,
     "holes": 2,
     "columns": 4,
-    "rows": 7
+    "rows": 7,
+    "country": "US",
+    "fact": "Every year the Chicago River is dyed bright green for St. Patrick's Day!"
 }

@@ -7,5 +7,7 @@
     "name": "Brussels",
     "game_mode": "slide",
     "locked_tiles": [],
-    "ice_rows": []
+    "ice_rows": [],
+    "country": "BE",
+    "fact": "The little Manneken Pis statue has a wardrobe of more than 1,000 costumes!"
 }

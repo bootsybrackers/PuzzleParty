@@ -14,19 +14,16 @@ namespace PuzzleParty.Levels
             // StreamingAssets sits inside the compressed APK/AAB and plain System.IO.File
             // calls can't read it at all (this used to silently return every level as
             // missing on Android). Resources.Load works identically on every platform.
-            string resourcePath = $"Levels/level{levelId}/level{levelId}";
-
-            TextAsset confAsset = Resources.Load<TextAsset>(resourcePath);
-            Texture2D tex = Resources.Load<Texture2D>(resourcePath);
+            LevelConf lc = GetLevelConf(levelId);
+            Texture2D tex = Resources.Load<Texture2D>(ResourcePath(levelId));
 
             // Both are required for a level to actually be playable. In practice, level
             // folders can sit around with just a config and no exported image yet (e.g. stubs
             // left over from the level editor) - those aren't real content, so treat them the
             // same as a level that doesn't exist at all rather than failing loudly.
-            if (confAsset == null || tex == null)
+            if (lc == null || tex == null)
                 return null;
 
-            LevelConf lc = JsonUtility.FromJson<LevelConf>(confAsset.text);
             Sprite sprite = Sprite.Create(
                 tex,
                 new Rect(0, 0, tex.width, tex.height),
@@ -40,6 +37,8 @@ namespace PuzzleParty.Levels
             level.Holes = lc.holes;
             level.LevelSprite = sprite;
             level.Name = lc.name;
+            level.Country = lc.country;
+            level.Fact = lc.fact;
 
             if (lc.locked_tiles != null && lc.locked_tiles.Length > 0)
             {
@@ -57,6 +56,18 @@ namespace PuzzleParty.Levels
 
             return level;
         }
+
+        /// <summary>
+        /// A level's config without loading its image - cheap enough for lists (postcards,
+        /// departures board). Null if the level has no config.
+        /// </summary>
+        public LevelConf GetLevelConf(int levelId)
+        {
+            TextAsset confAsset = Resources.Load<TextAsset>(ResourcePath(levelId));
+            return confAsset == null ? null : JsonUtility.FromJson<LevelConf>(confAsset.text);
+        }
+
+        private static string ResourcePath(int levelId) => $"Levels/level{levelId}/level{levelId}";
 
         public Level GetNextLevel()
         {

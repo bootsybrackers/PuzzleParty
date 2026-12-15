@@ -4,5 +4,7 @@
     "moves": 70,
     "holes": 2,
     "columns": 4,
-    "rows": 7
+    "rows": 7,
+    "country": "DE",
+    "fact": "Berlin's TV Tower is the tallest structure in Germany, at 368 meters!"
 }

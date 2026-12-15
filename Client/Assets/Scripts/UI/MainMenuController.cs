@@ -83,22 +83,12 @@ namespace PuzzleParty.UI
         // Setup atlas visualization
         SetupAtlas();
 
-        // Check if we just completed a level (and optionally a whole map)
-        bool justCompletedLevel = PlayerPrefs.GetInt("JustCompletedLevel", 0) == 1;
-        bool justCompletedMap   = PlayerPrefs.GetInt("JustCompletedMap",   0) == 1;
-        int  completedMapId     = PlayerPrefs.GetInt("CompletedMapId",      0);
-
-        if (justCompletedLevel)
-        {
-            PlayerPrefs.SetInt("JustCompletedLevel", 0);
-            PlayerPrefs.Save();
-        }
-        if (justCompletedMap)
-        {
-            PlayerPrefs.SetInt("JustCompletedMap", 0);
-            PlayerPrefs.SetInt("CompletedMapId",   0);
-            PlayerPrefs.Save();
-        }
+        // Did we just win a level (and maybe finish a whole map)? Taking the result clears it,
+        // so the celebration plays once.
+        LevelResult result = ServiceLocator.GetInstance().Get<LevelResultService>().Take();
+        bool justCompletedLevel = result != null;
+        bool justCompletedMap   = result != null && result.CompletedMap;
+        int  completedMapId     = result != null ? result.completedMapId : 0;
 
         // Wire up hidden debug overlay (3 taps in top-left corner)
         DebugOverlayController debug = gameObject.AddComponent<DebugOverlayController>();

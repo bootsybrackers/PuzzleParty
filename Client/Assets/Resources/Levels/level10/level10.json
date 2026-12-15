@@ -7,5 +7,7 @@
     "name": "Budapest",
     "game_mode": "slide",
     "locked_tiles": [],
-    "ice_rows": []
+    "ice_rows": [],
+    "country": "HU",
+    "fact": "Budapest was born in 1873, when Buda, Óbuda and Pest joined up across the Danube!"
 }

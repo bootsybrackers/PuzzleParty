@@ -7,5 +7,7 @@
     "name": "Amsterdam",
     "game_mode": "slide",
     "locked_tiles": [],
-    "ice_rows": []
+    "ice_rows": [],
+    "country": "NL",
+    "fact": "There are more bikes than people in Amsterdam!"
 }

@@ -4,5 +4,7 @@
     "moves": 50,
     "holes": 2,
     "columns": 3,
-    "rows": 5
+    "rows": 5,
+    "country": "US",
+    "fact": "Boston Common, opened in 1634, is the oldest city park in the United States!"
 }

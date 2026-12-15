@@ -51,7 +51,9 @@ Each phase leaves the game playable: old screens are swapped out one at a time.
    level JSON, `LevelConf` and `Level`, and draft facts for all 36 levels. Add a short display name
    per map ("South America"). Add a postcard service (collection per map, derived from progression).
    Replace the `JustCompletedLevel` / `JustCompletedMap` PlayerPrefs flags with a proper pending
-   result record (drives the G4 badge and the map-complete flow).
+   result record (drives the G4 badge and the map-complete flow). **Done**: `PostcardService`,
+   `LevelResultService` (recorded on solve, taken by the main menu), level editor fields.
+   Map display names: Europe / United States / South America.
 2. **In game (G2):** top bar (empty left slot, city title + level pill, moves card), board frame,
    booster bar with Peek and Free move (locked / available / used), selected-tile style.
 3. **Streak intro (G2a):** replaces the level-banner sequence in `BoardView.ShowCompletePuzzle`.

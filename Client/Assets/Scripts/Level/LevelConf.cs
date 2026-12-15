@@ -18,5 +18,7 @@ namespace PuzzleParty.Levels
         public string game_mode; // "slide" or "switch"
         public LockedTile[] locked_tiles;
         public int[] ice_rows;
+        public string country; // postcard stamp: ISO 3166 alpha-2 code, e.g. "VE"
+        public string fact;    // postcard text shown when the level is beaten
     }
 }

@@ -7,5 +7,7 @@
     "name": "Lima",
     "game_mode": "slide",
     "locked_tiles": [],
-    "ice_rows": []
+    "ice_rows": [],
+    "country": "PE",
+    "fact": "Lima is famous for ceviche: fresh fish 'cooked' in lime juice!"
 }

@@ -7,5 +7,7 @@
     "name": "Bogota",
     "game_mode": "slide",
     "locked_tiles": [],
-    "ice_rows": []
+    "ice_rows": [],
+    "country": "CO",
+    "fact": "Bogotá sits 2,640 meters up in the Andes, one of the highest capitals in the world!"
 }

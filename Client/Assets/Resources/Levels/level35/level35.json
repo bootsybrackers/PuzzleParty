@@ -7,5 +7,7 @@
     "name": "São Paulo",
     "game_mode": "slide",
     "locked_tiles": [],
-    "ice_rows": []
+    "ice_rows": [],
+    "country": "BR",
+    "fact": "São Paulo is the biggest city in the Southern Hemisphere!"
 }

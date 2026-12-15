@@ -7,5 +7,7 @@
     "name": "Prague",
     "game_mode": "",
     "locked_tiles": [],
-    "ice_rows": []
+    "ice_rows": [],
+    "country": "CZ",
+    "fact": "Prague's astronomical clock has been ticking since 1410, the oldest one still working!"
 }

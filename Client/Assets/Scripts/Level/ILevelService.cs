@@ -4,5 +4,6 @@ namespace PuzzleParty.Levels
     {
         Level GetNextLevel();
         Level GetLevel(int levelId);
+        LevelConf GetLevelConf(int levelId);
     }
 }

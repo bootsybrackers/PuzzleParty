@@ -281,6 +281,17 @@ namespace PuzzleParty.Board
             progressionService.IncrementStreak();
             _ = backendSync?.SyncAsync();
 
+            // Recorded now rather than on Continue, so the menu still celebrates (and a map
+            // completion still pays out) if the app is closed on the success screen.
+            ServiceLocator.GetInstance().Get<LevelResultService>().Record(new LevelResult
+            {
+                levelId = currentLevel.Id,
+                coinsEarned = coinsEarned,
+                movesLeft = boardManager.MovesLeft,
+                streak = progressionService.GetProgression().streak,
+                completedMapId = MapCompletedBy(currentLevel.Id),
+            });
+
             // Fill holes to show complete image, then show success overlay
             boardView.FillHolesAndShowOverlay(
                 boardManager.GetInitialBoard(),
@@ -367,22 +378,19 @@ namespace PuzzleParty.Board
 
         void LoadNextLevel()
         {
-            PlayerPrefs.SetInt("JustCompletedLevel", 1);
+            sceneLoader.LoadMainMenu();
+        }
 
-            // Check if this was the last level of a map
+        /// <summary>The id of the map whose last level this is, or 0.</summary>
+        static int MapCompletedBy(int levelId)
+        {
             IMapService mapService = ServiceLocator.GetInstance().Get<MapService>();
             foreach (Map map in mapService.GetAllMaps())
             {
-                if (map.endLevel == currentLevel.Id)
-                {
-                    PlayerPrefs.SetInt("JustCompletedMap", 1);
-                    PlayerPrefs.SetInt("CompletedMapId", map.id);
-                    break;
-                }
+                if (map.endLevel == levelId)
+                    return map.id;
             }
-
-            PlayerPrefs.Save();
-            sceneLoader.LoadMainMenu();
+            return 0;
         }
 
         void SetupPowerUpButton()

@@ -202,6 +202,9 @@ namespace PuzzleParty.EditorTools
             Map inMap = MapFileService.MapForLevel(_maps, _edit.id);
             EditorGUILayout.LabelField("Map", inMap != null ? inMap.name : "Unassigned");
             _edit.name = EditorGUILayout.TextField("Name", _edit.name);
+            _edit.country = EditorGUILayout.TextField(new GUIContent("Country", "Postcard stamp: ISO 3166 alpha-2 code, e.g. VE"), _edit.country);
+            EditorGUILayout.LabelField("Postcard fact");
+            _edit.fact = EditorGUILayout.TextArea(_edit.fact ?? "", new GUIStyle(EditorStyles.textArea) { wordWrap = true }, GUILayout.MinHeight(40));
             _edit.moves = EditorGUILayout.IntField("Moves", _edit.moves);
             _edit.holes = EditorGUILayout.IntField("Holes", _edit.holes);
             _edit.rows = Mathf.Max(1, EditorGUILayout.IntField("Rows", _edit.rows));
@@ -381,6 +384,7 @@ namespace PuzzleParty.EditorTools
                 var m = _maps[i];
                 EditorGUILayout.BeginHorizontal();
                 m.name = EditorGUILayout.TextField(m.name, GUILayout.Width(160));
+                m.displayName = EditorGUILayout.TextField(new GUIContent("", "Display name (short title, e.g. South America)"), m.displayName, GUILayout.Width(110));
                 EditorGUILayout.LabelField($"start {m.startLevel}", GUILayout.Width(64));
                 EditorGUILayout.LabelField("end", GUILayout.Width(26));
                 m.endLevel = EditorGUILayout.IntField(m.endLevel, GUILayout.Width(44));

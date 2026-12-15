@@ -7,5 +7,7 @@
     "name": "Rome",
     "game_mode": "slide",
     "locked_tiles": [],
-    "ice_rows": []
+    "ice_rows": [],
+    "country": "IT",
+    "fact": "People toss around 3,000 euros into the Trevi Fountain every day, and it all goes to charity!"
 }
