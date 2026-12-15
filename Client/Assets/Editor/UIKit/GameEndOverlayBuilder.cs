@@ -1,5 +1,6 @@
 using System;
 using PuzzleParty.Board;
+using PuzzleParty.Postcards;
 using PuzzleParty.UI.Kit;
 using TMPro;
 using UnityEditor;
@@ -105,7 +106,9 @@ namespace PuzzleParty.EditorTools.UIKit
             KitFactory.TopStretch(title.rectTransform, 0, 44, 0, 48);
             set("titleText", title);
 
-            BuildPostcard(content, set);
+            PostcardCardView postcard = BuildPostcard(content);
+            set("postcard", postcard.transform);
+            set("postcardCard", postcard);
             BuildStreakCard(content, set, so);
             BuildChips(content, set);
 
@@ -121,9 +124,13 @@ namespace PuzzleParty.EditorTools.UIKit
             return panel;
         }
 
-        private static void BuildPostcard(Transform content, Action<string, Object> set)
+        /// <summary>
+        /// The G3 postcard, 18 in from the parent's sides with its top at `top`, tilted like the
+        /// mockup. Also used by the postcards collection's detail view.
+        /// </summary>
+        public static PostcardCardView BuildPostcard(Transform content, float top = 134)
         {
-            const float top = 134, height = 272, photoHeight = 158, border = 4;
+            const float height = 272, photoHeight = 158, border = 4;
             RectTransform card = KitFactory.Rect("Postcard", content);
             card.anchorMin = new Vector2(0, 1);
             card.anchorMax = new Vector2(1, 1);
@@ -132,7 +139,9 @@ namespace PuzzleParty.EditorTools.UIKit
             card.anchoredPosition = new Vector2(0, -top - height / 2);
             card.localRotation = Quaternion.Euler(0, 0, 2); // CSS rotate(-2deg) is clockwise-negative in Unity's terms
             KitFactory.KitImage(card, "card_postcard");
-            set("postcard", card);
+            var view = card.gameObject.AddComponent<PostcardCardView>();
+            var viewSo = new SerializedObject(view);
+            void set(string field, Object value) => viewSo.FindProperty(field).objectReferenceValue = value;
 
             // Cream writing area, rounded at the bottom; the photo covers its top.
             RectTransform paper = KitFactory.Rect("Paper", card);
@@ -231,6 +240,8 @@ namespace PuzzleParty.EditorTools.UIKit
                 line.anchoredPosition = new Vector2(0, -70 - i * 10);
                 line.gameObject.AddComponent<Image>().color = Rule;
             }
+            viewSo.ApplyModifiedPropertiesWithoutUndo();
+            return view;
         }
 
         private static void BuildStreakCard(Transform content, Action<string, Object> set, SerializedObject so)

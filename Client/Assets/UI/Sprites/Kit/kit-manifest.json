@@ -329,6 +329,63 @@
       }
     },
     {
+      "name": "card_dashed_grey",
+      "size": {
+        "w": 104,
+        "h": 96
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": {
+        "l": 42,
+        "r": 42,
+        "t": 42,
+        "b": 42
+      }
+    },
+    {
+      "name": "card_dashed_red",
+      "size": {
+        "w": 104,
+        "h": 96
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": {
+        "l": 42,
+        "r": 42,
+        "t": 42,
+        "b": 42
+      }
+    },
+    {
+      "name": "card_mini",
+      "size": {
+        "w": 60,
+        "h": 60
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 6
+      },
+      "border": {
+        "l": 39,
+        "r": 39,
+        "t": 39,
+        "b": 57
+      }
+    },
+    {
       "name": "card_postcard",
       "size": {
         "w": 120,
@@ -592,6 +649,20 @@
     },
     {
       "name": "icon_plane",
+      "size": {
+        "w": 48,
+        "h": 48
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "icon_plane_red",
       "size": {
         "w": 48,
         "h": 48
@@ -898,6 +969,44 @@
       "border": null
     },
     {
+      "name": "progress_fill",
+      "size": {
+        "w": 20,
+        "h": 10
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": {
+        "l": 15,
+        "r": 15,
+        "t": 12,
+        "b": 12
+      }
+    },
+    {
+      "name": "progress_track",
+      "size": {
+        "w": 40,
+        "h": 16
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": {
+        "l": 24,
+        "r": 24,
+        "t": 21,
+        "b": 21
+      }
+    },
+    {
       "name": "rays_gold",
       "size": {
         "w": 98,
@@ -1001,6 +1110,34 @@
       }
     },
     {
+      "name": "stamp_mini_blue",
+      "size": {
+        "w": 16,
+        "h": 18
+      },
+      "margins": {
+        "l": 4,
+        "r": 4,
+        "t": 4,
+        "b": 4
+      },
+      "border": null
+    },
+    {
+      "name": "stamp_mini_red",
+      "size": {
+        "w": 16,
+        "h": 18
+      },
+      "margins": {
+        "l": 4,
+        "r": 4,
+        "t": 4,
+        "b": 4
+      },
+      "border": null
+    },
+    {
       "name": "stamp_red",
       "size": {
         "w": 52,
@@ -1019,6 +1156,39 @@
       "size": {
         "w": 450,
         "h": 450
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "tab_yellow",
+      "size": {
+        "w": 80,
+        "h": 44
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 7
+      },
+      "border": {
+        "l": 66,
+        "r": 66,
+        "t": 63,
+        "b": 84
+      }
+    },
+    {
+      "name": "tile_yellow",
+      "size": {
+        "w": 48,
+        "h": 48
       },
       "margins": {
         "l": 0,

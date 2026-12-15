@@ -5,6 +5,7 @@ using PuzzleParty.Levels;
 using PuzzleParty.Maps;
 using PuzzleParty.Postcards;
 using PuzzleParty.UI;
+using PuzzleParty.UI.Collection;
 using PuzzleParty.UI.Departures;
 using PuzzleParty.UI.Kit;
 using TMPro;
@@ -99,6 +100,7 @@ namespace PuzzleParty.EditorTools.UIKit
             BuildBottomButtons(content, Set);
             viewSo.ApplyModifiedPropertiesWithoutUndo();
 
+            PostcardsView postcards = BuildPostcardsScreen(root);
             MapCompletionOverlayController mapOverlay = BuildMapCompletionOverlay(root, menu.gameObject);
             BuildEocOverlay(root);
 
@@ -106,6 +108,7 @@ namespace PuzzleParty.EditorTools.UIKit
             var so = new SerializedObject(controller);
             so.FindProperty("view").objectReferenceValue = view;
             so.FindProperty("mapCompletionOverlay").objectReferenceValue = mapOverlay;
+            so.FindProperty("postcardsView").objectReferenceValue = postcards;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -348,6 +351,298 @@ namespace PuzzleParty.EditorTools.UIKit
             set("addedBadgeText", added.GetComponentInChildren<TextMeshProUGUI>());
         }
 
+        // ─── Postcards collection (G5) ───────────────────────────────────────
+
+        private const int GridSlots = 12;
+        private static readonly Color MutedText = UIColors.Hex("5F7088");
+        private static readonly Color LockGrey = UIColors.Hex("9AACC0");
+        private static readonly Color LockedTab = UIColors.Hex("4A5A70");
+
+        private static PostcardsView BuildPostcardsScreen(Transform root)
+        {
+            RectTransform screen = KitFactory.Rect("PostcardsScreen", root);
+            KitFactory.Stretch(screen);
+            var view = screen.gameObject.AddComponent<PostcardsView>();
+            var so = new SerializedObject(view);
+            void Set(string field, Object value) => so.FindProperty(field).objectReferenceValue = value;
+            Set("group", screen.gameObject.AddComponent<CanvasGroup>());
+
+            screen.gameObject.AddComponent<Image>().color = UIColors.Sky; // blocks the menu below
+            RectTransform art = KitFactory.Rect("MapArt", screen);
+            KitFactory.Stretch(art);
+            art.gameObject.AddComponent<Image>().raycastTarget = false;
+            art.gameObject.AddComponent<AspectRatioFitter>();
+            var cover = art.gameObject.AddComponent<KitCoverImage>();
+            cover.SetSprite(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/Images/Maps/map_3.png"));
+            Set("background", cover);
+            RectTransform tint = KitFactory.Rect("Tint", screen);
+            KitFactory.Stretch(tint);
+            Image tintImage = tint.gameObject.AddComponent<Image>();
+            tintImage.sprite = KitFactory.Sprite("overlay_play");
+            tintImage.raycastTarget = false;
+
+            RectTransform content = KitFactory.Rect("Content", screen);
+            KitFactory.Stretch(content);
+            content.gameObject.AddComponent<SafeArea>();
+
+            // Header: back, title, count.
+            Button back = KitFactory.Button(content, "red", KitButtonSize.Medium, null, 56);
+            back.name = "BackButton";
+            var backRect = (RectTransform)back.transform;
+            backRect.anchorMin = backRect.anchorMax = backRect.pivot = new Vector2(0, 1);
+            backRect.anchoredPosition = new Vector2(16, -16);
+            Image chevron = KitFactory.Icon(back.transform, "icon_chevron_left", 24);
+            chevron.rectTransform.anchoredPosition = new Vector2(0, 2);
+            Set("backButton", back);
+            TextMeshProUGUI title = KitFactory.Text(content, "Postcards", KitFont.LuckiestGuy, 36, Color.white, KitStroke.StrokeShadow, name: "Title");
+            KitFactory.TopStretch(title.rectTransform, 80, 56, 80, 16);
+            RectTransform count = KitFactory.Pill(content, "pill_white", 40, "2 / 12", KitFont.FredokaBold, 16, UIColors.Navy, 12, 12);
+            count.name = "CountPill";
+            count.anchorMin = count.anchorMax = count.pivot = new Vector2(1, 1);
+            count.anchoredPosition = new Vector2(-16, -24);
+            Set("countText", count.GetComponentInChildren<TextMeshProUGUI>());
+
+            BuildTabs(content, so);
+            BuildGrid(content, so);
+            BuildNextMapPanel(content, Set);
+            BuildDetail(screen, Set);
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+            screen.gameObject.SetActive(false);
+            return view;
+        }
+
+        private static void BuildTabs(Transform content, SerializedObject so)
+        {
+            RectTransform row = KitFactory.Rect("MapTabs", content);
+            KitFactory.TopStretch(row, 16, 44, 16, 90);
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 8;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+
+            string[] unlockedSprites = { "pill_outlined_blue_drop", "pill_outlined_purple_drop" };
+            int count = new MapService().GetAllMaps().Length;
+            SerializedProperty tabs = so.FindProperty("tabs");
+            tabs.arraySize = count;
+            for (int i = 0; i < count; i++)
+            {
+                RectTransform tab = KitFactory.Rect($"Tab_{i + 1}", row, 80, 38);
+                var hit = tab.gameObject.AddComponent<Image>();
+                hit.color = Color.clear;
+                var button = tab.gameObject.AddComponent<Button>();
+                button.transition = Selectable.Transition.None;
+                var size = tab.gameObject.AddComponent<LayoutElement>();
+                size.preferredHeight = 38;
+                var tabLayout = tab.gameObject.AddComponent<HorizontalLayoutGroup>();
+                tabLayout.padding = new RectOffset(13, 13, 0, 0);
+                tabLayout.spacing = 4;
+                tabLayout.childAlignment = TextAnchor.MiddleCenter;
+                tabLayout.childControlWidth = tabLayout.childControlHeight = true;
+                tabLayout.childForceExpandWidth = tabLayout.childForceExpandHeight = false;
+                tab.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+                GameObject selected = KitFactory.KitImage(tab, "tab_yellow", "SelectedBody").gameObject;
+                GameObject unlocked = KitFactory.KitImage(tab, unlockedSprites[i % unlockedSprites.Length], "UnlockedBody").gameObject;
+                GameObject locked = KitFactory.KitImage(tab, "pill_outlined_grey", "LockedBody").gameObject;
+                Image lockIcon = KitFactory.Icon(tab, "icon_lock", 14, LockedTab);
+                TextMeshProUGUI label = KitFactory.Text(tab, $"Map {i + 1}", KitFont.FredokaBold, 13, UIColors.Navy, name: "Label");
+                TextMeshProUGUI selectedLabel = KitFactory.Text(tab, "South America", KitFont.LuckiestGuy, 13, Color.white, KitStroke.Stroke, name: "SelectedLabel");
+
+                SerializedProperty p = tabs.GetArrayElementAtIndex(i);
+                p.FindPropertyRelative("button").objectReferenceValue = button;
+                p.FindPropertyRelative("selectedBody").objectReferenceValue = selected;
+                p.FindPropertyRelative("unlockedBody").objectReferenceValue = unlocked;
+                p.FindPropertyRelative("lockedBody").objectReferenceValue = locked;
+                p.FindPropertyRelative("size").objectReferenceValue = size;
+                p.FindPropertyRelative("label").objectReferenceValue = label;
+                p.FindPropertyRelative("selectedLabel").objectReferenceValue = selectedLabel;
+                p.FindPropertyRelative("lockIcon").objectReferenceValue = lockIcon.gameObject;
+            }
+        }
+
+        private static void BuildGrid(Transform content, SerializedObject so)
+        {
+            const float top = 152, cellH = 96, gapX = 10, gapY = 12;
+            float cellW = (UIKitBuilder.DesignWidth - 28 - 8 - 24 - 2 * gapX) / 3f;
+            RectTransform card = KitFactory.Rect("Collection", content);
+            KitFactory.TopStretch(card, 14, 8 + 14 + 16 + 4 * cellH + 3 * gapY, 14, top);
+            KitFactory.KitImage(card, "card_white");
+
+            RectTransform grid = KitFactory.Rect("Grid", card);
+            KitFactory.Stretch(grid, 4 + 12, 4 + 16, 4 + 12, 4 + 14);
+            var layout = grid.gameObject.AddComponent<GridLayoutGroup>();
+            layout.cellSize = new Vector2(cellW, cellH);
+            layout.spacing = new Vector2(gapX, gapY);
+            layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            layout.constraintCount = 3;
+            layout.childAlignment = TextAnchor.UpperCenter;
+
+            SerializedProperty slots = so.FindProperty("slots");
+            slots.arraySize = GridSlots;
+            for (int i = 0; i < GridSlots; i++)
+                BuildSlot(grid, i, slots.GetArrayElementAtIndex(i));
+
+            SerializedProperty stamps = so.FindProperty("stamps");
+            stamps.arraySize = 2;
+            stamps.GetArrayElementAtIndex(0).objectReferenceValue = KitFactory.Sprite("stamp_mini_red");
+            stamps.GetArrayElementAtIndex(1).objectReferenceValue = KitFactory.Sprite("stamp_mini_blue");
+        }
+
+        private static void BuildSlot(Transform grid, int index, SerializedProperty p)
+        {
+            RectTransform slot = KitFactory.Rect($"Slot_{index + 1}", grid);
+            var hit = slot.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
+            var button = slot.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            slot.gameObject.AddComponent<KitButtonPress>();
+
+            // Collected: a little postcard, alternately tilted (CSS -2deg / +2deg).
+            RectTransform collected = KitFactory.Rect("Collected", slot);
+            KitFactory.Stretch(collected);
+            collected.localRotation = Quaternion.Euler(0, 0, index % 2 == 0 ? 2 : -2);
+            KitFactory.KitImage(collected, "card_mini");
+            RectTransform mask = KitFactory.Rect("PhotoMask", collected);
+            KitFactory.TopStretch(mask, 7, 64, 7, 7);
+            Image maskImage = mask.gameObject.AddComponent<Image>();
+            maskImage.sprite = KitFactory.Sprite("mask_round12");
+            maskImage.type = Image.Type.Sliced;
+            maskImage.pixelsPerUnitMultiplier = 2f; // 6px corners
+            maskImage.raycastTarget = false;
+            mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            RectTransform photo = KitFactory.Rect("Photo", mask);
+            KitFactory.Stretch(photo);
+            photo.gameObject.AddComponent<Image>().raycastTarget = false;
+            photo.gameObject.AddComponent<AspectRatioFitter>();
+            var cover = photo.gameObject.AddComponent<KitCoverImage>();
+            RectTransform stamp = KitFactory.Rect("Stamp", collected, 16, 18);
+            stamp.anchorMin = stamp.anchorMax = stamp.pivot = Vector2.one;
+            stamp.anchoredPosition = new Vector2(-9, -9);
+            Image stampImage = KitFactory.KitImage(stamp, "stamp_mini_red");
+            TextMeshProUGUI city = KitFactory.Text(collected, "Bogotá", KitFont.CaveatBold, 17, UIColors.Navy,
+                KitStroke.None, TextAlignmentOptions.MidlineLeft, "City");
+            KitFactory.TopStretch(city.rectTransform, 9, 18, 9, 74);
+            city.enableAutoSizing = true;
+            city.fontSizeMin = 11;
+            city.fontSizeMax = 17;
+
+            // Next stop: red dashed slot with a plane, the city and NEXT STOP.
+            RectTransform next = KitFactory.Rect("NextStop", slot);
+            KitFactory.Stretch(next);
+            KitFactory.KitImage(next, "card_dashed_red");
+            Image plane = KitFactory.Icon(next, "icon_plane_red", 28);
+            plane.rectTransform.anchorMin = plane.rectTransform.anchorMax = new Vector2(0.5f, 1);
+            plane.rectTransform.pivot = new Vector2(0.5f, 1);
+            plane.rectTransform.anchoredPosition = new Vector2(0, -17);
+            TextMeshProUGUI nextCity = KitFactory.Text(next, "Caracas", KitFont.FredokaBold, 13, UIColors.Navy, name: "City");
+            KitFactory.TopStretch(nextCity.rectTransform, 4, 16, 4, 47);
+            nextCity.enableAutoSizing = true;
+            nextCity.fontSizeMin = 9;
+            nextCity.fontSizeMax = 13;
+            RectTransform tag = KitFactory.Rect("NextStopTag", next, 70, 16);
+            tag.anchorMin = tag.anchorMax = new Vector2(0.5f, 1);
+            tag.pivot = new Vector2(0.5f, 1);
+            tag.anchoredPosition = new Vector2(0, -65);
+            Image tagImage = tag.gameObject.AddComponent<Image>();
+            tagImage.sprite = KitFactory.Sprite("mask_round12");
+            tagImage.type = Image.Type.Sliced;
+            tagImage.pixelsPerUnitMultiplier = 1.5f; // 8px corners: a pill at 16 high
+            tagImage.color = UIColors.Red;
+            tagImage.raycastTarget = false;
+            TextMeshProUGUI tagText = KitFactory.Text(tag, "NEXT STOP", KitFont.FredokaBold, 10, Color.white, name: "Label");
+            KitFactory.Stretch(tagText.rectTransform);
+
+            // Locked: grey dashed slot with a lock and the city.
+            RectTransform locked = KitFactory.Rect("Locked", slot);
+            KitFactory.Stretch(locked);
+            KitFactory.KitImage(locked, "card_dashed_grey");
+            Image lockIcon = KitFactory.Icon(locked, "icon_lock", 16, LockGrey);
+            lockIcon.rectTransform.anchorMin = lockIcon.rectTransform.anchorMax = new Vector2(0.5f, 1);
+            lockIcon.rectTransform.anchoredPosition = new Vector2(0, -36);
+            TextMeshProUGUI lockedCity = KitFactory.Text(locked, "Cartagena", KitFont.FredokaSemiBold, 12, MutedText, name: "City");
+            KitFactory.TopStretch(lockedCity.rectTransform, 6, 30, 6, 48);
+            lockedCity.textWrappingMode = TextWrappingModes.Normal;
+            lockedCity.alignment = TextAlignmentOptions.Top;
+            lockedCity.lineSpacing = -14;
+
+            next.gameObject.SetActive(false);
+            locked.gameObject.SetActive(false);
+            p.FindPropertyRelative("button").objectReferenceValue = button;
+            p.FindPropertyRelative("collected").objectReferenceValue = collected.gameObject;
+            p.FindPropertyRelative("photo").objectReferenceValue = cover;
+            p.FindPropertyRelative("collectedCity").objectReferenceValue = city;
+            p.FindPropertyRelative("stamp").objectReferenceValue = stampImage;
+            p.FindPropertyRelative("nextStop").objectReferenceValue = next.gameObject;
+            p.FindPropertyRelative("nextCity").objectReferenceValue = nextCity;
+            p.FindPropertyRelative("locked").objectReferenceValue = locked.gameObject;
+            p.FindPropertyRelative("lockedCity").objectReferenceValue = lockedCity;
+        }
+
+        private static void BuildNextMapPanel(Transform content, Action<string, Object> set)
+        {
+            RectTransform panel = KitFactory.Rect("NextMapPanel", content);
+            panel.anchorMin = new Vector2(0, 0);
+            panel.anchorMax = new Vector2(1, 0);
+            panel.pivot = new Vector2(0.5f, 0);
+            panel.offsetMin = new Vector2(18, 28);
+            panel.offsetMax = new Vector2(-18, 28 + 82);
+            KitFactory.KitImage(panel, "panel_navy");
+
+            RectTransform tile = KitFactory.Rect("Tile", panel, 48, 48);
+            tile.anchorMin = tile.anchorMax = new Vector2(0, 0.5f);
+            tile.pivot = new Vector2(0, 0.5f);
+            tile.anchoredPosition = new Vector2(18, 0);
+            KitFactory.KitImage(tile, "tile_yellow");
+            set("panelIcon", KitFactory.Icon(tile, "icon_lock", 22, UIColors.Navy));
+            set("iconLocked", KitFactory.Sprite("icon_lock"));
+            set("iconDone", KitFactory.Sprite("icon_check"));
+
+            const float columnLeft = 18 + 48 + 12;
+            TextMeshProUGUI title = KitFactory.Text(panel, "Unlock Map 4", KitFont.LuckiestGuy, 17, Color.white,
+                KitStroke.None, TextAlignmentOptions.MidlineLeft, "Title");
+            KitFactory.TopStretch(title.rectTransform, columnLeft, 20, 18, 20);
+            set("panelTitle", title);
+            TextMeshProUGUI count = KitFactory.Text(panel, "2 / 12", KitFont.FredokaBold, 14, UIColors.Yellow,
+                KitStroke.None, TextAlignmentOptions.MidlineRight, "Count");
+            KitFactory.TopStretch(count.rectTransform, columnLeft, 20, 18, 20);
+            set("panelCount", count);
+
+            RectTransform track = KitFactory.Rect("Progress", panel);
+            KitFactory.TopStretch(track, columnLeft, 16, 18, 46);
+            KitFactory.KitImage(track, "progress_track");
+            RectTransform fill = KitFactory.Rect("Fill", track);
+            fill.anchorMin = Vector2.zero;
+            fill.anchorMax = new Vector2(0.25f, 1);
+            fill.offsetMin = new Vector2(3, 3);
+            fill.offsetMax = new Vector2(-3, -3);
+            Image fillImage = fill.gameObject.AddComponent<Image>();
+            fillImage.sprite = KitFactory.Sprite("progress_fill");
+            fillImage.type = Image.Type.Sliced;
+            fillImage.raycastTarget = false;
+            set("progressFill", fill);
+        }
+
+        private static void BuildDetail(Transform screen, Action<string, Object> set)
+        {
+            RectTransform detail = KitFactory.Rect("PostcardDetail", screen);
+            KitFactory.Stretch(detail);
+            detail.gameObject.AddComponent<Image>().color = Dim;
+            Button close = detail.gameObject.AddComponent<Button>();
+            close.transition = Selectable.Transition.None;
+            RectTransform content = KitFactory.Rect("Content", detail);
+            KitFactory.Stretch(content);
+            content.gameObject.AddComponent<SafeArea>();
+            PostcardCardView card = GameEndOverlayBuilder.BuildPostcard(content, top: 250);
+            TextMeshProUGUI hint = KitFactory.Text(content, "Tap anywhere to close", KitFont.FredokaBold, 14, Color.white, KitStroke.Stroke, name: "Hint");
+            KitFactory.TopStretch(hint.rectTransform, 0, 20, 0, 560);
+            detail.gameObject.SetActive(false);
+            set("detail", detail.gameObject);
+            set("detailClose", close);
+            set("detailCard", card);
+        }
+
         // ─── Overlays ────────────────────────────────────────────────────────
 
         /// <summary>A dimmed full-screen overlay with a white card that sizes to its content.</summary>
@@ -476,6 +771,23 @@ namespace PuzzleParty.EditorTools.UIKit
             view.SetNewPostcards(1);
             view.ShowPostcardAdded(postcards[landed - 1].City);
 
+            // "postcards" / "detail": the collection on South America with Bogotá and Buenos
+            // Aires collected (as G5), optionally with Bogotá's postcard open.
+            if (overlay == "postcards" || overlay == "detail")
+            {
+                var progression = new PreviewProgression(map.startLevel + 1);
+                var postcardService = new PostcardService(levelService, progression);
+                var collection = Object.FindFirstObjectByType<PostcardsView>(FindObjectsInactive.Include);
+                collection.Open(mapService, postcardService, levelService, progression.GetProgression().lastBeatenLevel, null);
+                if (overlay == "detail")
+                {
+                    var slots = new SerializedObject(collection).FindProperty("slots");
+                    var first = (Button)slots.GetArrayElementAtIndex(0).FindPropertyRelative("button").objectReferenceValue;
+                    first.onClick.Invoke();
+                }
+                overlay = null;
+            }
+
             if (overlay != null)
             {
                 Transform target = null;
@@ -486,6 +798,18 @@ namespace PuzzleParty.EditorTools.UIKit
 
             DG.Tweening.DOTween.CompleteAll();
             UIKitBuilder.CapturePreview(cam, outPath);
+        }
+
+        private class PreviewProgression : PuzzleParty.Progressions.IProgressionService
+        {
+            private readonly PuzzleParty.Progressions.Progression progression;
+            public PreviewProgression(int lastBeaten) =>
+                progression = new PuzzleParty.Progressions.Progression { lastBeatenLevel = lastBeaten, coins = 3060, streak = 2 };
+            public PuzzleParty.Progressions.Progression GetProgression() => progression;
+            public void SaveProgression(PuzzleParty.Progressions.Progression p) { }
+            public void IncrementStreak() { }
+            public void ResetStreak() { }
+            public void WipeProgression() { }
         }
 
         private static void Run(IEnumerator routine)

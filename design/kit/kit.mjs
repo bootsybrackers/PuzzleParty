@@ -222,6 +222,50 @@ export const SPRITES = [
   // Red count badge (new postcards).
   { name: 'badge_red', w: 26, h: 26, style: `border-radius:50%;border:3px solid ${NAVY};background:#FF6F6F` },
 
+  // ── Postcards collection (G5) ──
+  // Small postcard in the grid (collected), and the dashed next-stop / locked slots.
+  {
+    name: 'card_mini', w: 60, h: 60,
+    style: `border:3px solid ${NAVY};border-radius:10px;background:#FFFFFF`,
+    shadows: [{ x: 0, y: 4, blur: 0, color: NAVY }],
+    slice: { l: 13, r: 13, t: 13, b: 13 },
+  },
+  ...[['card_dashed_red', '#FF6F6F', '#FFF1EF'], ['card_dashed_grey', '#B9C8D8', '#F3F7FB']].map(([name, line, bg]) => ({
+    name, w: 104, h: 96,
+    style: `border:3px dashed ${line};border-radius:10px;background:${bg}`,
+    slice: { l: 14, r: 14, t: 14, b: 14 },
+  })),
+  ...[['stamp_mini_red', '#FF6F6F'], ['stamp_mini_blue', '#3FB2F0']].map(([name, bg]) => ({
+    name, w: 16, h: 18,
+    style: `background:${bg};border:2px dashed #FFFFFF`,
+    shadows: [{ x: 0, y: 0, blur: 0, spread: 2, color: NAVY }],
+  })),
+  // Selected map tab: chunky yellow pill, 44 high.
+  {
+    name: 'tab_yellow', w: 80, h: 44,
+    style: `border:4px solid ${NAVY};border-radius:22px;background:linear-gradient(180deg,#FFE98A 0%,#FFC83D 55%,#F2A500 100%)`,
+    shadows: [
+      { inset: true, x: 0, y: -5, blur: 0, color: '#D48A00' },
+      { x: 0, y: 5, blur: 0, color: NAVY },
+    ],
+    slice: { l: 22, r: 22, ...vslice(44) },
+  },
+  // Next-map panel: yellow tile with a white rim, and the progress bar.
+  {
+    name: 'tile_yellow', w: 48, h: 48,
+    style: 'border:3px solid #FFFFFF;border-radius:14px;background:linear-gradient(180deg,#FFE98A 0%,#FFC83D 55%,#F2A500 100%)',
+  },
+  {
+    name: 'progress_track', w: 40, h: 16,
+    style: 'border:3px solid #FFFFFF;border-radius:999px;background:#2A4A7A',
+    slice: { l: 8, r: 8, ...vslice(16) },
+  },
+  {
+    name: 'progress_fill', w: 20, h: 10,
+    style: 'border-radius:999px;background:linear-gradient(180deg,#7CF06A,#3DDC6A 60%,#2BBF55)',
+    slice: { l: 5, r: 5, ...vslice(10) },
+  },
+
   // ── Postcard collected (G3) ──
   // Slowly turning light rays behind the screen (900px across in the mockup; drawn scaled up).
   {
@@ -318,6 +362,8 @@ export const SPRITES = [
     '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),
   icon('chevron_left', '0 0 24 24',
     '<path d="M15 5l-7 7 7 7" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),
+  icon('plane_red', '0 0 24 24',
+    `<path d="M2.5 13.5l3-1 3 2 4-1.5-5-6 2.5-.8 7 5 4-1.4c1.2-.4 2.3.6 1.9 1.7-.2.5-.6.9-1.1 1.1L5.5 18z" fill="#FF6F6F" stroke="${NAVY}" stroke-width="1.6" stroke-linejoin="round"/>`),
   icon('mountain', '0 0 30 26',
     `<path d="M2 24 L10 8 L15 15 L19 10 L28 24 Z" fill="#3DDC6A" stroke="${NAVY}" stroke-width="1.6" stroke-linejoin="round"/>` +
     `<circle cx="22" cy="6" r="3.5" fill="#FFC83D" stroke="${NAVY}" stroke-width="1.4"/>`),

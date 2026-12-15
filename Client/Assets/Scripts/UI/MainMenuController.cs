@@ -20,6 +20,7 @@ namespace PuzzleParty.UI
     {
         [SerializeField] private DeparturesView view;
         [SerializeField] private MapCompletionOverlayController mapCompletionOverlay;
+        [SerializeField] private Collection.PostcardsView postcardsView;
 
         private ISceneLoader sceneLoader;
         private IProgressionService progressionService;
@@ -39,6 +40,7 @@ namespace PuzzleParty.UI
             postcardService = services.Get<PostcardService>();
 
             view.PlayButton.onClick.AddListener(OnPlayButtonClicked);
+            view.PostcardsButton.onClick.AddListener(OpenPostcards);
             view.PlayButton.transform.DOScale(1.05f, 0.8f).SetEase(Ease.InOutSine)
                 .SetLoops(-1, LoopType.Yoyo).SetLink(view.PlayButton.gameObject);
 
@@ -89,6 +91,15 @@ namespace PuzzleParty.UI
         private void OnPlayButtonClicked()
         {
             sceneLoader.LoadGame();
+        }
+
+        private void OpenPostcards()
+        {
+            postcardService.ClearNew();
+            view.SetNewPostcards(0);
+            view.HidePostcardAdded();
+            postcardsView.Open(mapService, postcardService, levelService,
+                progressionService.GetProgression().lastBeatenLevel, OnPlayButtonClicked);
         }
 
         private void UpdatePlayButton()
@@ -152,6 +163,7 @@ namespace PuzzleParty.UI
             if (view != null && view.PlayButton != null)
             {
                 view.PlayButton.onClick.RemoveListener(OnPlayButtonClicked);
+                view.PostcardsButton.onClick.RemoveListener(OpenPostcards);
                 view.PlayButton.transform.DOKill();
             }
         }

@@ -42,11 +42,7 @@ namespace PuzzleParty.Board
         [SerializeField] private RectTransform sunburst;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private RectTransform postcard;
-        [SerializeField] private KitCoverImage photo;
-        [SerializeField] private TMP_Text cityText;
-        [SerializeField] private TMP_Text factText;
-        [SerializeField] private TMP_Text countryText;
-        [SerializeField] private TMP_Text postmarkText;
+        [SerializeField] private PuzzleParty.Postcards.PostcardCardView postcardCard;
 
         [Header("Win streak")]
         [SerializeField] private RectTransform streakCard;
@@ -98,11 +94,7 @@ namespace PuzzleParty.Board
         public void ShowPostcard(Level level, Sprite mapArt, LevelResult result)
         {
             if (mapArt != null) background.SetSprite(mapArt);
-            photo.SetSprite(level.LevelSprite);
-            cityText.text = level.Name;
-            factText.text = level.Fact ?? "";
-            countryText.text = level.Country ?? "";
-            postmarkText.text = $"LEVEL\n{level.Id}";
+            postcardCard.Show(level.LevelSprite, level.Name, level.Fact, level.Country, level.Id);
 
             int streak = Mathf.Clamp(result.streak, 0, StreakIntroView.MaxStreak);
             streakCountText.text = $"{streak} / {StreakIntroView.MaxStreak}";

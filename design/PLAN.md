@@ -78,6 +78,9 @@ Each phase leaves the game playable: old screens are swapped out one at a time.
    unused (phase 8 removes them).
 6. **Postcards collection (G5):** map tabs, 12-card grid, "next stop" and locked cards,
    next-map progress bar (or final-map variant), detail view reusing the G3 postcard card.
+   **Done**: `PostcardsView`, a panel over the main menu built by `MainMenuBuilder`; the big
+   postcard is now `PostcardCardView`, shared with the win screen. Opening it clears the
+   new-postcards count. No stars.
 7. **Other screens:** splash, loading, debug overlay, transitions in the new style.
 8. **Cleanup:** delete the atlas code and art, unused sprites and the old Layer Lab assets.
    Update CLAUDE.md.
