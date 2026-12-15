@@ -10,6 +10,8 @@ namespace PuzzleParty.UI.Kit
     [RequireComponent(typeof(Image), typeof(AspectRatioFitter))]
     public class KitCoverImage : MonoBehaviour
     {
+        public Sprite Sprite => GetComponent<Image>().sprite;
+
         public void SetSprite(Sprite sprite)
         {
             if (sprite == null) return;

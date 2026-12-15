@@ -126,6 +126,8 @@ namespace PuzzleParty.EditorTools.UIKit
             so.FindProperty("uiElements.streakIntro").objectReferenceValue = intro;
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            GameEndOverlayBuilder.Build();
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log("[UIKit] Game HUD built");
@@ -320,7 +322,8 @@ namespace PuzzleParty.EditorTools.UIKit
             KitFactory.Stretch(content);
             content.gameObject.AddComponent<SafeArea>();
 
-            // Ribbon: 12px past both screen edges, top 292, tilted -3 degrees about its centre.
+            // Ribbon: 12px past both screen edges, top 292, tilted about its centre (CSS rotate(-3deg):
+            // counter-clockwise, which is positive in Unity).
             const float ribbonHeight = 160;
             RectTransform ribbon = KitFactory.Rect("Ribbon", content);
             ribbon.anchorMin = new Vector2(0, 1);
@@ -328,7 +331,7 @@ namespace PuzzleParty.EditorTools.UIKit
             ribbon.pivot = new Vector2(0.5f, 0.5f);
             ribbon.sizeDelta = new Vector2(24, ribbonHeight);
             ribbon.anchoredPosition = new Vector2(0, -292 - ribbonHeight / 2);
-            ribbon.localRotation = Quaternion.Euler(0, 0, -3);
+            ribbon.localRotation = Quaternion.Euler(0, 0, 3);
             KitFactory.KitImage(ribbon, "ribbon_red");
 
             // Row 1: flame, "Win streak!", "2 / 3" pill (border 4 + padding 12 from the top).
@@ -559,6 +562,33 @@ namespace PuzzleParty.EditorTools.UIKit
                 intro.ShowWaitingForTap(2);
                 ((TextMeshProUGUI)so.FindProperty("uiElements.movesText").objectReferenceValue).text =
                     (level.Moves + BoardController.StreakBonusMoves).ToString();
+            }
+
+            // -previewWin / -previewFail: the end-of-level overlay (mocks G3, and the out-of-moves card).
+            bool win = Array.IndexOf(Environment.GetCommandLineArgs(), "-previewWin") >= 0;
+            bool fail = Array.IndexOf(Environment.GetCommandLineArgs(), "-previewFail") >= 0;
+            if (win || fail)
+            {
+                var overlay = Object.FindFirstObjectByType<GameEndOverlayController>(FindObjectsInactive.Include);
+                Canvas overlayCanvas = overlay.GetComponentInParent<Canvas>(true);
+                overlayCanvas.renderMode = RenderMode.ScreenSpaceCamera; // overlay canvases aren't in camera renders
+                overlayCanvas.worldCamera = cam;
+                overlayCanvas.planeDistance = 50;
+                var overlayScaler = overlayCanvas.GetComponent<CanvasScaler>();
+                overlayScaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+                overlayScaler.scaleFactor = UIKitBuilder.PreviewScale;
+                overlay.gameObject.SetActive(true);
+                var overlaySo = new SerializedObject(overlay);
+                ((GameObject)overlaySo.FindProperty("successPanel").objectReferenceValue).SetActive(win);
+                ((GameObject)overlaySo.FindProperty("failPanel").objectReferenceValue).SetActive(fail);
+                if (win)
+                    overlay.ShowPostcard(level, AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/Images/Maps/map_3.png"),
+                        new PuzzleParty.Progressions.LevelResult { levelId = level.Id, coinsEarned = 18, movesLeft = 18, streak = 2 });
+                else
+                    overlay.ShowEGP(new PuzzleParty.EGP.EGPRound { price = 300, contents = new PuzzleParty.EGP.EGPContents { extraMoves = 5 } },
+                        canAfford: true, null, null);
+                DG.Tweening.DOTween.CompleteAll();
+                Canvas.ForceUpdateCanvases();
             }
 
             // -previewSelect: also show the Free move selection on a tile, animations finished.

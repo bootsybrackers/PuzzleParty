@@ -281,23 +281,18 @@ namespace PuzzleParty.Board
 
             // Recorded now rather than on Continue, so the menu still celebrates (and a map
             // completion still pays out) if the app is closed on the success screen.
-            ServiceLocator.GetInstance().Get<LevelResultService>().Record(new LevelResult
+            var result = new LevelResult
             {
                 levelId = currentLevel.Id,
                 coinsEarned = coinsEarned,
                 movesLeft = boardManager.MovesLeft,
                 streak = progressionService.GetProgression().streak,
                 completedMapId = MapCompletedBy(currentLevel.Id),
-            });
+            };
+            ServiceLocator.GetInstance().Get<LevelResultService>().Record(result);
 
-            // Fill holes to show complete image, then show success overlay
-            boardView.FillHolesAndShowOverlay(
-                boardManager.GetInitialBoard(),
-                success: true,
-                coinsEarned: coinsEarned,
-                onGiveUp: GiveUp,
-                onNextLevel: LoadNextLevel
-            );
+            // Fill holes to show the complete image, then the new postcard
+            boardView.FillHolesAndShowSuccess(boardManager.GetInitialBoard(), result, onContinue: LoadNextLevel);
         }
 
         void OnOutOfMoves()
@@ -320,13 +315,7 @@ namespace PuzzleParty.Board
             {
                 progressionService.ResetStreak();
 
-                // Show failure overlay
-                boardView.ShowGameEndOverlay(
-                    success: false,
-                    coinsEarned: 0,
-                    onGiveUp: GiveUp,
-                    onNextLevel: LoadNextLevel
-                );
+                boardView.ShowFailureOverlay(onGiveUp: GiveUp);
             }
         }
 

@@ -180,6 +180,77 @@ export const SPRITES = [
     shadows: [{ x: 0, y: 0, blur: 16, spread: 6, color: 'rgba(255,233,138,0.85)' }],
   },
 
+  // ── Postcard collected (G3) ──
+  // Slowly turning light rays behind the screen (900px across in the mockup; drawn scaled up).
+  {
+    name: 'sunburst', w: 450, h: 450,
+    style: 'border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,0.16) 0deg 9deg,rgba(255,255,255,0) 9deg 18deg)',
+  },
+  // The postcard: white card, smaller radius than card_white, no inner bottom edge.
+  {
+    name: 'card_postcard', w: 120, h: 120,
+    style: `border:4px solid ${NAVY};border-radius:16px;background:#FFFFFF`,
+    shadows: [
+      { x: 0, y: 8, blur: 0, color: NAVY },
+      { x: 0, y: 20, blur: 26, color: 'rgba(23,50,92,0.4)' },
+    ],
+    slice: { l: 20, r: 20, t: 20, b: 20 },
+  },
+  // Rounded-rect stencil for clipping the postcard photo to the card's inner corners.
+  {
+    name: 'mask_round12', w: 40, h: 40,
+    style: 'border-radius:12px;background:#FFFFFF',
+    slice: { l: 13, r: 13, t: 13, b: 13 },
+  },
+  // Postage stamp: red, white perforation-dashes, navy outline.
+  {
+    name: 'stamp_red', w: 52, h: 60,
+    style: 'background:#FF6F6F;border:3px dashed #FFFFFF',
+    shadows: [{ x: 0, y: 0, blur: 0, spread: 3, color: NAVY }],
+  },
+  // Round postmark ("LEVEL 27" on top).
+  {
+    name: 'postmark', w: 50, h: 50,
+    style: 'border-radius:50%;border:2px solid rgba(23,50,92,0.6)',
+  },
+  // Streak card nodes (G3): earned (no glow), newly unlocked (glow + rays), locked (light).
+  {
+    name: 'reward_gold_small', w: 54, h: 54,
+    style: `border-radius:50%;border:4px solid ${NAVY};background:linear-gradient(180deg,#FFE98A 0%,#FFC83D 55%,#F2A500 100%)`,
+    shadows: [
+      { inset: true, x: 0, y: -5, blur: 0, color: '#D48A00' },
+      { x: 0, y: 4, blur: 0, color: NAVY },
+    ],
+  },
+  {
+    name: 'reward_gold_glow', w: 54, h: 54,
+    style: `border-radius:50%;border:4px solid ${NAVY};background:linear-gradient(180deg,#FFE98A 0%,#FFC83D 55%,#F2A500 100%)`,
+    shadows: [
+      { inset: true, x: 0, y: -5, blur: 0, color: '#D48A00' },
+      { x: 0, y: 4, blur: 0, color: NAVY },
+      { x: 0, y: 0, blur: 22, spread: 8, color: 'rgba(255,233,138,0.9)' },
+    ],
+  },
+  {
+    name: 'reward_locked_light', w: 54, h: 54,
+    style: 'border-radius:50%;border:3px dashed #9AACC0;background:#EEF3F8',
+  },
+  {
+    name: 'rays_gold', w: 98, h: 98,
+    style: 'border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,200,61,0.75) 0deg 10deg,rgba(255,200,61,0) 10deg 24deg)',
+  },
+  // Connector between streak nodes: grey until reached, then green.
+  ...[['bar_grey', '#DCE4EE'], ['bar_green', '#3DDC6A']].map(([name, bg]) => ({
+    name, w: 40, h: 8,
+    style: `border-radius:999px;border:2px solid ${NAVY};background:${bg}`,
+    slice: { l: 4, r: 4, t: 3, b: 3 },
+  })),
+  // Coin with a navy rim (coins chip, G3).
+  {
+    name: 'coin_outlined', w: 28, h: 28,
+    style: `border-radius:50%;border:3px solid ${NAVY};background:radial-gradient(circle at 40% 35%,#FFFFFF 0 15%,#FFC83D 45%,#F0A400 100%)`,
+  },
+
   icon('map', '0 0 24 24',
     '<path d="M2.5 5.5l6-2 7 2 6-2v15l-6 2-7-2-6 2z" fill="#BFE6FF" stroke="#2FA4E7" stroke-width="1.8" stroke-linejoin="round"/>' +
     '<path d="M8.5 3.5v15M15.5 5.5v15" stroke="#2FA4E7" stroke-width="1.5"/>'),
@@ -205,6 +276,9 @@ export const SPRITES = [
     '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),
   icon('chevron_left', '0 0 24 24',
     '<path d="M15 5l-7 7 7 7" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),
+  icon('mountain', '0 0 30 26',
+    `<path d="M2 24 L10 8 L15 15 L19 10 L28 24 Z" fill="#3DDC6A" stroke="${NAVY}" stroke-width="1.6" stroke-linejoin="round"/>` +
+    `<circle cx="22" cy="6" r="3.5" fill="#FFC83D" stroke="${NAVY}" stroke-width="1.4"/>`),
   icon('postcards', '0 0 26 24',
     `<rect x="2" y="6" width="20" height="14" rx="1.5" fill="#FF8FA3" stroke="${NAVY}" stroke-width="1.6" transform="rotate(-8 12 13)"/>` +
     '<rect x="4" y="4" width="20" height="14" rx="1.5" fill="#FFFFFF" stroke="#2FA4E7" stroke-width="1.6"/>' +

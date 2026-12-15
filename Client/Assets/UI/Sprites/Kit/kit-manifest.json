@@ -16,6 +16,44 @@
       "border": null
     },
     {
+      "name": "bar_green",
+      "size": {
+        "w": 40,
+        "h": 8
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": {
+        "l": 12,
+        "r": 12,
+        "t": 9,
+        "b": 9
+      }
+    },
+    {
+      "name": "bar_grey",
+      "size": {
+        "w": 40,
+        "h": 8
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": {
+        "l": 12,
+        "r": 12,
+        "t": 9,
+        "b": 9
+      }
+    },
+    {
       "name": "btn_big_blue",
       "size": {
         "w": 100,
@@ -206,6 +244,25 @@
       }
     },
     {
+      "name": "card_postcard",
+      "size": {
+        "w": 120,
+        "h": 120
+      },
+      "margins": {
+        "l": 28,
+        "r": 28,
+        "t": 8,
+        "b": 48
+      },
+      "border": {
+        "l": 144,
+        "r": 144,
+        "t": 84,
+        "b": 204
+      }
+    },
+    {
       "name": "card_white",
       "size": {
         "w": 120,
@@ -243,6 +300,20 @@
       "size": {
         "w": 30,
         "h": 30
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "coin_outlined",
+      "size": {
+        "w": 28,
+        "h": 28
       },
       "margins": {
         "l": 0,
@@ -379,6 +450,20 @@
       "border": null
     },
     {
+      "name": "icon_mountain",
+      "size": {
+        "w": 48,
+        "h": 48
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
       "name": "icon_plane",
       "size": {
         "w": 48,
@@ -405,6 +490,25 @@
         "b": 0
       },
       "border": null
+    },
+    {
+      "name": "mask_round12",
+      "size": {
+        "w": 40,
+        "h": 40
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": {
+        "l": 39,
+        "r": 39,
+        "t": 39,
+        "b": 39
+      }
     },
     {
       "name": "overlay_play",
@@ -611,6 +715,34 @@
       }
     },
     {
+      "name": "postmark",
+      "size": {
+        "w": 50,
+        "h": 50
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "rays_gold",
+      "size": {
+        "w": 98,
+        "h": 98
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
       "name": "reward_gold",
       "size": {
         "w": 62,
@@ -625,10 +757,52 @@
       "border": null
     },
     {
+      "name": "reward_gold_glow",
+      "size": {
+        "w": 54,
+        "h": 54
+      },
+      "margins": {
+        "l": 32,
+        "r": 32,
+        "t": 32,
+        "b": 32
+      },
+      "border": null
+    },
+    {
+      "name": "reward_gold_small",
+      "size": {
+        "w": 54,
+        "h": 54
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 6
+      },
+      "border": null
+    },
+    {
       "name": "reward_locked",
       "size": {
         "w": 62,
         "h": 62
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "reward_locked_light",
+      "size": {
+        "w": 54,
+        "h": 54
       },
       "margins": {
         "l": 0,
@@ -656,6 +830,34 @@
         "t": 279,
         "b": 387
       }
+    },
+    {
+      "name": "stamp_red",
+      "size": {
+        "w": 52,
+        "h": 60
+      },
+      "margins": {
+        "l": 5,
+        "r": 5,
+        "t": 5,
+        "b": 5
+      },
+      "border": null
+    },
+    {
+      "name": "sunburst",
+      "size": {
+        "w": 450,
+        "h": 450
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
     },
     {
       "name": "token_gold",

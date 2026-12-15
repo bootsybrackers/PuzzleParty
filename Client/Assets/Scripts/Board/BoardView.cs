@@ -513,13 +513,11 @@ namespace PuzzleParty.Board
             }
         }
 
-        public void FillHolesAndShowOverlay(BoardTile[][] completeBoard, bool success, int coinsEarned, System.Action onGiveUp, System.Action onNextLevel)
+        /// <summary>Fills the holes to complete the image, then shows the new postcard.</summary>
+        public void FillHolesAndShowSuccess(BoardTile[][] completeBoard, PuzzleParty.Progressions.LevelResult result, System.Action onContinue)
         {
-            // First, fill in the holes to show complete image
-            StartCoroutine(FillHolesAnimation(completeBoard, () => {
-                // After holes are filled, show the overlay
-                ShowGameEndOverlay(success, coinsEarned, onGiveUp, onNextLevel);
-            }));
+            StartCoroutine(FillHolesAnimation(completeBoard, () =>
+                gameEndOverlay.ShowSuccess(level, uiElements?.backgroundArt?.Sprite, result, onContinue)));
         }
 
         private IEnumerator FillHolesAnimation(BoardTile[][] completeBoard, System.Action onComplete)
@@ -577,12 +575,9 @@ namespace PuzzleParty.Board
             onComplete?.Invoke();
         }
 
-        public void ShowGameEndOverlay(bool success, int coinsEarned, System.Action onGiveUp, System.Action onNextLevel)
+        public void ShowFailureOverlay(System.Action onGiveUp)
         {
-            if (success)
-                gameEndOverlay.ShowSuccess(coinsEarned, onNextLevel);
-            else
-                gameEndOverlay.ShowFailure(onGiveUp);
+            gameEndOverlay.ShowFailure(onGiveUp);
         }
 
         public void ShowEGPOverlay(EGPRound offer, bool canAfford, System.Action onPurchase, System.Action onGiveUp)

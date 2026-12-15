@@ -66,6 +66,8 @@ Each phase leaves the game playable: old screens are swapped out one at a time.
 4. **Postcard collected (G3):** replaces the success panel of `GameEndOverlayController`: postcard
    with the solved image, fact and stamp, streak progress, coins and moves-left chips, Continue
    button. No stars. Restyle the fail and EGP (coin offer) panels with the kit.
+   **Done**: `GameEndOverlayController` rewritten, built by `GameEndOverlayBuilder` (run by Build
+   Game HUD). The coins chip shows coins earned, i.e. moves left at 1 coin each.
 5. **Departures (G1/G4):** replaces the atlas (`MainMenuView`, `LevelMarkerView`): split-flap board
    with flip animation, 12-landing progress, reserved event space, Postcards and Play buttons,
    "postcard added" badge on return. Restyle the map-complete and out-of-content overlays.
