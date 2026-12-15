@@ -71,6 +71,11 @@ Each phase leaves the game playable: old screens are swapped out one at a time.
 5. **Departures (G1/G4):** replaces the atlas (`MainMenuView`, `LevelMarkerView`): split-flap board
    with flip animation, 12-landing progress, reserved event space, Postcards and Play buttons,
    "postcard added" badge on return. Restyle the map-complete and out-of-content overlays.
+   **Done**: `DeparturesView` + `SplitFlapText`, built by `MainMenuBuilder` (PuzzleParty > UI Kit >
+   Build Main Menu); `MainMenuController` rewritten. The event row is an empty reserved rect.
+   New-postcard count kept by `PostcardService` (cleared when the collection opens, phase 6).
+   The Postcards button does nothing until phase 6. `MainMenuView`/`LevelMarkerView` are now
+   unused (phase 8 removes them).
 6. **Postcards collection (G5):** map tabs, 12-card grid, "next stop" and locked cards,
    next-map progress bar (or final-map variant), detail view reusing the G3 postcard card.
 7. **Other screens:** splash, loading, debug overlay, transitions in the new style.

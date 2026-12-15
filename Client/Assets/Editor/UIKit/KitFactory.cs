@@ -190,6 +190,31 @@ namespace PuzzleParty.EditorTools.UIKit
             return rt;
         }
 
+        // Layout in design px measured from the parent's top-left, like the mockups' CSS.
+
+        public static void TopStretch(RectTransform rt, float left, float height, float right, float top)
+        {
+            rt.anchorMin = new Vector2(0, 1);
+            rt.anchorMax = new Vector2(1, 1);
+            rt.pivot = new Vector2(0.5f, 1);
+            rt.offsetMin = new Vector2(left, -top - height);
+            rt.offsetMax = new Vector2(-right, -top);
+        }
+
+        public static void TopLeft(RectTransform rt, float left, float top, float width, float height)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1);
+            rt.sizeDelta = new Vector2(width, height);
+            rt.anchoredPosition = new Vector2(left, -top);
+        }
+
+        public static void BottomLeft(RectTransform rt, float left, float bottom, float width, float height)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
+            rt.sizeDelta = new Vector2(width, height);
+            rt.anchoredPosition = new Vector2(left, bottom);
+        }
+
         public static void Stretch(RectTransform rt, float left = 0, float bottom = 0, float right = 0, float top = 0)
         {
             rt.anchorMin = Vector2.zero;

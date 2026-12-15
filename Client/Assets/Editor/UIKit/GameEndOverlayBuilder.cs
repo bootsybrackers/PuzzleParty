@@ -102,7 +102,7 @@ namespace PuzzleParty.EditorTools.UIKit
 
             // Title (the mockup's stars are left out, so it sits a little lower).
             TextMeshProUGUI title = KitFactory.Text(content, "New postcard!", KitFont.LuckiestGuy, 36, Color.white, KitStroke.StrokeShadow, name: "Title");
-            TopStretch(title.rectTransform, 0, 44, 0, 48);
+            KitFactory.TopStretch(title.rectTransform, 0, 44, 0, 48);
             set("titleText", title);
 
             BuildPostcard(content, set);
@@ -147,14 +147,14 @@ namespace PuzzleParty.EditorTools.UIKit
             // photo's bottom edge (so only the top corners round), and inside it a plain one at the
             // photo's size. Stencil masks, not RectMask2D, as the card is rotated.
             RectTransform mask = KitFactory.Rect("PhotoMask", card);
-            TopStretch(mask, border, photoHeight + 12, border, border);
+            KitFactory.TopStretch(mask, border, photoHeight + 12, border, border);
             Image maskImage = mask.gameObject.AddComponent<Image>();
             maskImage.sprite = KitFactory.Sprite("mask_round12");
             maskImage.type = Image.Type.Sliced;
             maskImage.raycastTarget = false;
             mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
             RectTransform photoArea = KitFactory.Rect("PhotoArea", mask);
-            TopStretch(photoArea, 0, photoHeight, 0, 0);
+            KitFactory.TopStretch(photoArea, 0, photoHeight, 0, 0);
             photoArea.gameObject.AddComponent<Image>().raycastTarget = false;
             photoArea.gameObject.AddComponent<Mask>().showMaskGraphic = false;
             RectTransform photoRect = KitFactory.Rect("Photo", photoArea);
@@ -165,17 +165,17 @@ namespace PuzzleParty.EditorTools.UIKit
 
             TextMeshProUGUI greeting = KitFactory.Text(photoArea, "Greetings from", KitFont.CaveatBold, 22, Color.white,
                 KitStroke.StrokeShadow, TextAlignmentOptions.BottomLeft, "Greeting");
-            BottomLeft(greeting.rectTransform, 12, 48, 220, 24);
+            KitFactory.BottomLeft(greeting.rectTransform, 12, 48, 220, 24);
             TextMeshProUGUI city = KitFactory.Text(photoArea, "Caracas", KitFont.LuckiestGuy, 36, UIColors.Yellow,
                 KitStroke.Stroke, TextAlignmentOptions.BottomLeft, "City");
-            BottomLeft(city.rectTransform, 12, 8, 300, 40);
+            KitFactory.BottomLeft(city.rectTransform, 12, 8, 300, 40);
             city.enableAutoSizing = true;
             city.fontSizeMin = 22;
             city.fontSizeMax = 36;
             set("cityText", city);
 
             RectTransform divider = KitFactory.Rect("Divider", card);
-            TopStretch(divider, border, border, border, border + photoHeight);
+            KitFactory.TopStretch(divider, border, border, border, border + photoHeight);
             divider.gameObject.AddComponent<Image>().color = UIColors.Navy;
 
             // Writing area: the fact on the left, a rule, then stamp and address lines.
@@ -237,16 +237,16 @@ namespace PuzzleParty.EditorTools.UIKit
         {
             const float pad = 4 + 14;
             RectTransform card = KitFactory.Rect("StreakCard", content);
-            TopStretch(card, 16, 166, 16, 466);
+            KitFactory.TopStretch(card, 16, 166, 16, 466);
             KitFactory.KitImage(card, "card_white");
             set("streakCard", card);
 
             // Header: flame, "Win streak", red count pill.
             Image flame = KitFactory.Icon(card, "icon_flame", 24);
-            TopLeft(flame.rectTransform, pad, 14, 24, 24);
+            KitFactory.TopLeft(flame.rectTransform, pad, 14, 24, 24);
             TextMeshProUGUI heading = KitFactory.Text(card, "Win streak", KitFont.LuckiestGuy, 19, UIColors.Red, KitStroke.Stroke,
                 TextAlignmentOptions.MidlineLeft, "Heading");
-            TopLeft(heading.rectTransform, pad + 30, 14, 200, 24);
+            KitFactory.TopLeft(heading.rectTransform, pad + 30, 14, 200, 24);
             RectTransform pill = KitFactory.Pill(card, "pill_outlined_red", 24, "3 / 3", KitFont.FredokaBold, 13, Color.white, 13, 13);
             pill.name = "CountPill";
             pill.anchorMin = pill.anchorMax = pill.pivot = new Vector2(1, 1);
@@ -255,7 +255,7 @@ namespace PuzzleParty.EditorTools.UIKit
 
             // Nodes 84 wide at both ends and the middle, connectors between them.
             RectTransform row = KitFactory.Rect("Progress", card);
-            TopStretch(row, pad, 76, pad, 58);
+            KitFactory.TopStretch(row, pad, 76, pad, 58);
             SerializedProperty nodes = so.FindProperty("streakNodes");
             nodes.arraySize = StreakRewards.Length;
             SerializedProperty connectors = so.FindProperty("streakConnectors");
@@ -287,7 +287,7 @@ namespace PuzzleParty.EditorTools.UIKit
             set("connectorPending", KitFactory.Sprite("bar_grey"));
 
             TextMeshProUGUI caption = KitFactory.Text(card, "Win the next level first try to unlock Free move.", KitFont.FredokaSemiBold, 12, Caption, name: "Caption");
-            TopStretch(caption.rectTransform, pad, 16, pad, 135);
+            KitFactory.TopStretch(caption.rectTransform, pad, 16, pad, 135);
             set("streakCaption", caption);
         }
 
@@ -327,7 +327,7 @@ namespace PuzzleParty.EditorTools.UIKit
             KitFactory.Icon(lockedDisc, "icon_lock", 20, LockGrey);
 
             TextMeshProUGUI text = KitFactory.Text(node, label, KitFont.FredokaBold, 12, UIColors.Navy, name: "Label");
-            TopStretch(text.rectTransform, -6, 14, -6, 58);
+            KitFactory.TopStretch(text.rectTransform, -6, 14, -6, 58);
 
             unlocked.gameObject.SetActive(false);
             locked.gameObject.SetActive(false);
@@ -364,7 +364,7 @@ namespace PuzzleParty.EditorTools.UIKit
         private static void BuildChips(Transform content, Action<string, Object> set)
         {
             RectTransform chips = KitFactory.Rect("Chips", content);
-            TopStretch(chips, 22, 54, 22, 646);
+            KitFactory.TopStretch(chips, 22, 54, 22, 646);
             set("chips", chips);
 
             RectTransform coins = Chip(chips, "CoinsChip", "btn_medium_yellow", 0f, 0.5f, -6);
@@ -461,31 +461,6 @@ namespace PuzzleParty.EditorTools.UIKit
 
             panel.gameObject.SetActive(false);
             return panel;
-        }
-
-        // ─── Layout helpers (design px from the artboard's top-left) ─────────
-
-        private static void TopStretch(RectTransform rt, float left, float height, float right, float top)
-        {
-            rt.anchorMin = new Vector2(0, 1);
-            rt.anchorMax = new Vector2(1, 1);
-            rt.pivot = new Vector2(0.5f, 1);
-            rt.offsetMin = new Vector2(left, -top - height);
-            rt.offsetMax = new Vector2(-right, -top);
-        }
-
-        private static void TopLeft(RectTransform rt, float left, float top, float width, float height)
-        {
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1);
-            rt.sizeDelta = new Vector2(width, height);
-            rt.anchoredPosition = new Vector2(left, -top);
-        }
-
-        private static void BottomLeft(RectTransform rt, float left, float bottom, float width, float height)
-        {
-            rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
-            rt.sizeDelta = new Vector2(width, height);
-            rt.anchoredPosition = new Vector2(left, bottom);
         }
 
         private static RectTransform TopCentre(RectTransform rt, float y, float pivotY)

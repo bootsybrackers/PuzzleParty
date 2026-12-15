@@ -20,6 +20,22 @@ namespace PuzzleParty.Postcards
             this.progressionService = progressionService;
         }
 
+        private const string NewCountKey = "NewPostcards";
+
+        public int NewCount => UnityEngine.PlayerPrefs.GetInt(NewCountKey, 0);
+
+        public void AddNew(int count = 1)
+        {
+            UnityEngine.PlayerPrefs.SetInt(NewCountKey, NewCount + count);
+            UnityEngine.PlayerPrefs.Save();
+        }
+
+        public void ClearNew()
+        {
+            UnityEngine.PlayerPrefs.DeleteKey(NewCountKey);
+            UnityEngine.PlayerPrefs.Save();
+        }
+
         public IReadOnlyList<Postcard> GetPostcards(Map map)
         {
             var postcards = new List<Postcard>();

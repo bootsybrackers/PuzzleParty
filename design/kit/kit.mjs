@@ -180,6 +180,48 @@ export const SPRITES = [
     shadows: [{ x: 0, y: 0, blur: 16, spread: 6, color: 'rgba(255,233,138,0.85)' }],
   },
 
+  // ── Departures (G1/G4) ──
+  {
+    name: 'overlay_menu', w: 8, h: 211,
+    style: 'background:linear-gradient(180deg,rgba(160,215,255,0.55) 0%,rgba(160,215,255,0.1) 35%,rgba(160,215,255,0) 60%,rgba(10,30,60,0.25) 100%)',
+  },
+  // Brushed-metal board frame, and the black face inside it.
+  {
+    name: 'board_frame', w: 80, h: 80,
+    style: 'border-radius:12px;background:linear-gradient(180deg,#E3E7EC 0%,#B7BEC8 50%,#9AA2AD 100%)',
+    shadows: [
+      { inset: true, x: 0, y: 1, blur: 0, color: '#FFFFFF' },
+      { x: 0, y: 14, blur: 30, color: 'rgba(23,50,92,0.4)' },
+    ],
+    slice: { l: 14, r: 14, t: 14, b: 14 },
+  },
+  {
+    name: 'board_face', w: 40, h: 40,
+    style: 'border-radius:7px;background:#0D0F12',
+    shadows: [{ inset: true, x: 0, y: 2, blur: 6, color: 'rgba(0,0,0,0.8)' }],
+    slice: { l: 10, r: 10, t: 10, b: 10 },
+  },
+  { name: 'board_row', w: 20, h: 26, style: 'border-radius:3px;background:#16181C', slice: { l: 4, r: 4, t: 4, b: 4 } },
+  // The two rods the board hangs from.
+  { name: 'board_hanger', w: 6, h: 30, style: 'border-radius:2px;background:linear-gradient(90deg,#8E959F,#DDE1E7,#8E959F)' },
+  // Status dots on the rows, and the landing lights. Each set shares its margins (a clear
+  // shadow pads the plain ones) so the view can swap sprites on one Image.
+  ...[['dot_green', '#4BE36A', 6], ['dot_yellow', '#FFC83D', 8], ['dot_grey', '#3A3E46', 0]].map(([name, c, glow]) => ({
+    name, w: 8, h: 8, style: `border-radius:50%;background:${c}`,
+    shadows: [{ x: 0, y: 0, blur: 8, color: 'rgba(0,0,0,0)' }, ...(glow ? [{ x: 0, y: 0, blur: glow, color: c }] : [])],
+  })),
+  {
+    name: 'light_on', w: 14, h: 14,
+    style: 'border-radius:50%;background:radial-gradient(circle at 35% 35%,#B8FFC4,#4BE36A 55%)',
+    shadows: [{ x: 0, y: 0, blur: 8, color: '#4BE36A' }],
+  },
+  {
+    name: 'light_off', w: 14, h: 14, style: 'border-radius:50%;background:radial-gradient(circle at 35% 35%,#4A4F58,#24272D 60%)',
+    shadows: [{ x: 0, y: 0, blur: 8, color: 'rgba(0,0,0,0)' }],
+  },
+  // Red count badge (new postcards).
+  { name: 'badge_red', w: 26, h: 26, style: `border-radius:50%;border:3px solid ${NAVY};background:#FF6F6F` },
+
   // ── Postcard collected (G3) ──
   // Slowly turning light rays behind the screen (900px across in the mockup; drawn scaled up).
   {

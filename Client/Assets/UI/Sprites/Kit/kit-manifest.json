@@ -16,6 +16,20 @@
       "border": null
     },
     {
+      "name": "badge_red",
+      "size": {
+        "w": 26,
+        "h": 26
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
       "name": "bar_green",
       "size": {
         "w": 40,
@@ -51,6 +65,77 @@
         "r": 12,
         "t": 9,
         "b": 9
+      }
+    },
+    {
+      "name": "board_face",
+      "size": {
+        "w": 40,
+        "h": 40
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": {
+        "l": 30,
+        "r": 30,
+        "t": 30,
+        "b": 30
+      }
+    },
+    {
+      "name": "board_frame",
+      "size": {
+        "w": 80,
+        "h": 80
+      },
+      "margins": {
+        "l": 32,
+        "r": 32,
+        "t": 18,
+        "b": 46
+      },
+      "border": {
+        "l": 138,
+        "r": 138,
+        "t": 96,
+        "b": 180
+      }
+    },
+    {
+      "name": "board_hanger",
+      "size": {
+        "w": 6,
+        "h": 30
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
+    },
+    {
+      "name": "board_row",
+      "size": {
+        "w": 20,
+        "h": 26
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": {
+        "l": 12,
+        "r": 12,
+        "t": 12,
+        "b": 12
       }
     },
     {
@@ -324,6 +409,48 @@
       "border": null
     },
     {
+      "name": "dot_green",
+      "size": {
+        "w": 8,
+        "h": 8
+      },
+      "margins": {
+        "l": 10,
+        "r": 10,
+        "t": 10,
+        "b": 10
+      },
+      "border": null
+    },
+    {
+      "name": "dot_grey",
+      "size": {
+        "w": 8,
+        "h": 8
+      },
+      "margins": {
+        "l": 10,
+        "r": 10,
+        "t": 10,
+        "b": 10
+      },
+      "border": null
+    },
+    {
+      "name": "dot_yellow",
+      "size": {
+        "w": 8,
+        "h": 8
+      },
+      "margins": {
+        "l": 10,
+        "r": 10,
+        "t": 10,
+        "b": 10
+      },
+      "border": null
+    },
+    {
       "name": "flap_tile",
       "size": {
         "w": 11,
@@ -492,6 +619,34 @@
       "border": null
     },
     {
+      "name": "light_off",
+      "size": {
+        "w": 14,
+        "h": 14
+      },
+      "margins": {
+        "l": 10,
+        "r": 10,
+        "t": 10,
+        "b": 10
+      },
+      "border": null
+    },
+    {
+      "name": "light_on",
+      "size": {
+        "w": 14,
+        "h": 14
+      },
+      "margins": {
+        "l": 10,
+        "r": 10,
+        "t": 10,
+        "b": 10
+      },
+      "border": null
+    },
+    {
       "name": "mask_round12",
       "size": {
         "w": 40,
@@ -509,6 +664,20 @@
         "t": 39,
         "b": 39
       }
+    },
+    {
+      "name": "overlay_menu",
+      "size": {
+        "w": 8,
+        "h": 211
+      },
+      "margins": {
+        "l": 0,
+        "r": 0,
+        "t": 0,
+        "b": 0
+      },
+      "border": null
     },
     {
       "name": "overlay_play",

@@ -18,7 +18,7 @@ namespace PuzzleParty.UI
     {
         private const string FIREWORKS_PREFAB_PATH = "Prefabs/Effects/FireworksEffect";
         private const string CONFETTI_PREFAB_PATH = "Prefabs/Effects/ConfettiEffect";
-        private const string MAP_COMPLETE_TEXT = "You've completed the {0} map. Here are some coins to prepare you for the next adventure.";
+        private const string MAP_COMPLETE_TEXT = "You've landed in every city of {0}. Here are some coins for the next trip!";
         private const int MAP_COMPLETION_COINS = 1000;
 
         [Header("Overlay Root")]
@@ -72,14 +72,7 @@ namespace PuzzleParty.UI
 
             bool hasNextMap = !string.IsNullOrEmpty(nextMapName);
             if (buttonLabel != null)
-                buttonLabel.text = hasNextMap ? $"Next Map" : "More content\ncoming soon!";
-
-            if (nextMapButton != null)
-            {
-                var img = nextMapButton.GetComponent<Image>();
-                if (img != null)
-                    img.color = hasNextMap ? new Color(0.15f, 0.55f, 0.22f) : new Color(0.28f, 0.28f, 0.48f);
-            }
+                buttonLabel.text = hasNextMap ? "Next map" : "OK";
 
             // Show the root
             if (overlayRoot != null)

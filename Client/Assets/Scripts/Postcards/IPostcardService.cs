@@ -12,5 +12,10 @@ namespace PuzzleParty.Postcards
 
         /// <summary>The postcard for a single level, or null if the level doesn't exist.</summary>
         Postcard GetPostcard(int levelId);
+
+        /// <summary>Postcards collected since the collection was last opened (badge on its button).</summary>
+        int NewCount { get; }
+        void AddNew(int count = 1);
+        void ClearNew();
     }
 }
