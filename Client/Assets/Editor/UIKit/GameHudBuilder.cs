@@ -227,7 +227,10 @@ namespace PuzzleParty.EditorTools.UIKit
             return bar;
         }
 
-        /// <summary>White card around the board; returns the inner area the Board fills.</summary>
+        /// <summary>
+        /// White card around the board with a navy well inside it (holes in the puzzle show the
+        /// well, not white); returns the inner area the Board fills.
+        /// </summary>
         private static RectTransform BuildBoardFrame(Transform hud)
         {
             RectTransform slot = KitFactory.Rect("BoardSlot", hud);
@@ -241,6 +244,15 @@ namespace PuzzleParty.EditorTools.UIKit
             float innerHeight = innerWidth / BoardAspect;
             fitter.aspectRatio = (innerWidth + 2 * FrameInset) / (innerHeight + 2 * FrameInset);
             KitFactory.KitImage(frame, "card_white");
+
+            RectTransform well = KitFactory.Rect("Well", frame);
+            KitFactory.Stretch(well, FrameInset, FrameInset, FrameInset, FrameInset);
+            Image wellImage = well.gameObject.AddComponent<Image>();
+            wellImage.sprite = KitFactory.Sprite("mask_round12");
+            wellImage.type = Image.Type.Sliced;
+            wellImage.pixelsPerUnitMultiplier = 2f; // 6px corners
+            wellImage.color = UIColors.Navy;
+            wellImage.raycastTarget = false;
 
             RectTransform area = KitFactory.Rect("BoardArea", frame);
             KitFactory.Stretch(area, FrameInset, FrameInset, FrameInset, FrameInset);
