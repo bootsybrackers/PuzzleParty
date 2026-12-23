@@ -4,17 +4,16 @@ using DG.Tweening;
 using PuzzleParty.Board.Effects;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 namespace PuzzleParty.Board
 {
     /// <summary>
     /// The streak intro shown before each level (mockup G2a): the board dims, a red "Win streak!"
     /// ribbon slides in with the three streak rewards (earned or locked), each earned reward flies
-    /// to what it unlocks (Peek, the moves card, Free move), then the player taps to start.
-    /// Built by GameHudBuilder.
+    /// to what it unlocks (Peek, the moves card, Free move), then after a short hold the intro
+    /// leaves and the level starts. Built by GameHudBuilder.
     /// </summary>
-    public class StreakIntroView : MonoBehaviour, IPointerClickHandler
+    public class StreakIntroView : MonoBehaviour
     {
         public const int MaxStreak = 3;
 
@@ -31,33 +30,32 @@ namespace PuzzleParty.Board
         [SerializeField] private RectTransform ribbon;
         [SerializeField] private TextMeshProUGUI streakText;
         [SerializeField] private Reward[] rewards = new Reward[MaxStreak];
-        [SerializeField] private CanvasGroup tapHint;
         [SerializeField] private RectTransform sparkleParent;   // scaled so the trail's sizes suit this canvas
         [SerializeField] private GameObject movesBonusBadge;    // "+20" on the moves card
         [SerializeField] private CanvasGroup[] hudGroups;       // HUD bars drawn above the dim: no taps while it's up
 
-        private const float RibbonSlide = 600f;
         private const float TokenFlight = 0.65f; // matches SparkleTrailEffect's trail duration
+        private const float Hold = 0.6f;         // rewards delivered: a beat to take them in before leaving
 
         private Vector2 ribbonHome;
         private bool homeStored;
-        private bool waitingForTap;
-        private bool tapped;
 
         /// <summary>
         /// Runs the whole intro. targets[i] is where reward i flies (null skips the flight);
         /// onLanded(i) runs once it arrives (e.g. counting the moves up) and may return null.
-        /// Finishes after the player taps and the intro has gone.
+        /// Finishes once the intro has gone.
         /// </summary>
         public IEnumerator Play(int streak, Transform[] targets, SparkleTrailEffect trailPrefab, Func<int, IEnumerator> onLanded)
         {
             Show(streak);
             SetHudTaps(false);
 
-            ribbon.anchoredPosition = ribbonHome - new Vector2(RibbonSlide, 0);
+            // Drops in from above the screen and leaves through the bottom: a full screen height clears it either way.
+            var slide = new Vector2(0, ((RectTransform)ribbon.parent).rect.height);
+            ribbon.anchoredPosition = ribbonHome + slide;
             group.alpha = 0f;
             group.DOFade(1f, 0.25f).SetLink(gameObject);
-            yield return ribbon.DOAnchorPos(ribbonHome, 0.55f).SetEase(Ease.OutBack).SetLink(gameObject).WaitForCompletion();
+            yield return ribbon.DOAnchorPos(ribbonHome, 0.6f).SetEase(Ease.OutBack).SetLink(gameObject).WaitForCompletion();
             yield return new WaitForSeconds(0.25f);
 
             for (int i = 0; i < MaxStreak; i++)
@@ -69,18 +67,9 @@ namespace PuzzleParty.Board
                 if (landed != null) yield return landed;
             }
 
-            // Tap anywhere to start.
-            tapHint.gameObject.SetActive(true);
-            tapHint.alpha = 0f;
-            tapHint.DOFade(1f, 0.25f).SetLink(gameObject);
-            tapHint.transform.DOScale(1.06f, 0.6f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(tapHint.gameObject);
-            tapped = false;
-            waitingForTap = true;
-            while (!tapped) yield return null;
-            waitingForTap = false;
+            yield return new WaitForSeconds(Hold);
 
-            tapHint.transform.DOKill();
-            ribbon.DOAnchorPos(ribbonHome + new Vector2(RibbonSlide, 0), 0.4f).SetEase(Ease.InBack).SetLink(gameObject);
+            ribbon.DOAnchorPos(ribbonHome - slide, 0.45f).SetEase(Ease.InBack).SetLink(gameObject);
             if (movesBonusBadge != null)
                 movesBonusBadge.transform.DOScale(0f, 0.25f).SetDelay(0.15f).SetEase(Ease.InBack).SetLink(movesBonusBadge);
             yield return group.DOFade(0f, 0.3f).SetDelay(0.15f).SetLink(gameObject).WaitForCompletion();
@@ -88,12 +77,7 @@ namespace PuzzleParty.Board
             Hide();
         }
 
-        public void OnPointerClick(PointerEventData eventData)
-        {
-            if (waitingForTap) tapped = true;
-        }
-
-        /// <summary>The intro at rest: ribbon in place, rewards set for the streak, no tap hint yet.</summary>
+        /// <summary>The intro at rest: ribbon in place, rewards set for the streak.</summary>
         public void Show(int streak)
         {
             if (!homeStored) { ribbonHome = ribbon.anchoredPosition; homeStored = true; }
@@ -107,16 +91,13 @@ namespace PuzzleParty.Board
                 rewards[i].locked.SetActive(streak <= i);
                 if (rewards[i].token != null) rewards[i].token.gameObject.SetActive(false);
             }
-            tapHint.gameObject.SetActive(false);
             if (movesBonusBadge != null) movesBonusBadge.SetActive(false);
         }
 
-        /// <summary>The intro's end state, rewards delivered and waiting for the tap (for previews).</summary>
-        public void ShowWaitingForTap(int streak)
+        /// <summary>The intro's end state, rewards delivered (for previews).</summary>
+        public void ShowDelivered(int streak)
         {
             Show(streak);
-            tapHint.gameObject.SetActive(true);
-            tapHint.alpha = 1f;
             if (movesBonusBadge != null) movesBonusBadge.SetActive(streak >= 2);
         }
 

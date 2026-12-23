@@ -280,8 +280,51 @@ namespace PuzzleParty.EditorTools.UIKit
         }
 
         /// <summary>
-        /// A glossy button. The root rect is the button face as drawn in the mockup (border
-        /// included, navy drop and soft shadow outside it) and takes the clicks.
+        /// Each button colour's 3D edge (the `edge` colours in design/kit/kit.mjs), also used for
+        /// the shadow under the labels on that button.
+        /// </summary>
+        public static Color ButtonEdge(string color) => color switch
+        {
+            "green" => UIColors.Hex("1C9A44"),
+            "yellow" => UIColors.Hex("C07800"),
+            "red" => UIColors.Hex("B02E42"),
+            "purple" => UIColors.Hex("4E28A0"),
+            "blue" => UIColors.Hex("13659C"),
+            _ => throw new System.ArgumentOutOfRangeException(nameof(color), color, "No kit button colour"),
+        };
+
+        /// <summary>
+        /// Text that sits on a button of the given colour: white with a drop shadow in the button's
+        /// edge colour and no outline, matching the outline-free buttons.
+        /// </summary>
+        public static TextMeshProUGUI ButtonText(Transform parent, string text, KitFont font, float size,
+            string buttonColor, string name = "Label")
+        {
+            TextMeshProUGUI tmp = Text(parent, text, font, size, Color.white, KitStroke.None, name: name);
+            tmp.fontSharedMaterial = ButtonLabelMaterial(font, buttonColor);
+            return tmp;
+        }
+
+        /// <summary>The label preset for one font on one button colour, (re)written on each call.</summary>
+        private static Material ButtonLabelMaterial(KitFont font, string buttonColor)
+        {
+            string path = $"{FontAssetFolder}/{FontFileName(font)} SDF Button_{buttonColor}.mat";
+            Color edge = ButtonEdge(buttonColor);
+            WritePreset(Font(font), path, m =>
+            {
+                m.EnableKeyword(ShaderUtilities.Keyword_Underlay);
+                m.SetColor(ShaderUtilities.ID_UnderlayColor, edge);
+                m.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0f);
+                m.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -ShadowOffset);
+                m.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0f);
+                m.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0f);
+            });
+            return AssetDatabase.LoadAssetAtPath<Material>(path);
+        }
+
+        /// <summary>
+        /// A glossy button. The root rect is the button face as drawn in the mockup (3D edge and
+        /// soft shadow outside it) and takes the clicks.
         /// </summary>
         public static Button Button(Transform parent, string color, KitButtonSize size, string label, float width)
         {
@@ -307,7 +350,7 @@ namespace PuzzleParty.EditorTools.UIKit
             {
                 // Glyph-centred, a little below the face's middle like the mockups (which push
                 // Luckiest Guy down with padding-top).
-                TextMeshProUGUI tmp = Text(root, label, KitFont.LuckiestGuy, big ? 36 : 24, Color.white, KitStroke.Stroke);
+                TextMeshProUGUI tmp = ButtonText(root, label, KitFont.LuckiestGuy, big ? 36 : 24, color);
                 Stretch(tmp.rectTransform, 6, 0, 6, big ? 5 : 4);
             }
             return button;

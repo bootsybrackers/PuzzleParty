@@ -20,14 +20,15 @@ const GLOSS = (alpha = 0.75, height = '30%', inset = '8%') =>
 // gradient is preserved; only a 2px band in the middle stretches.
 const vslice = (h) => { const t = Math.floor(h / 2) - 1; return { t, b: h - t - 2 }; };
 
-// Glossy "chunky" button bodies: navy border, vertical gradient, darker inner bottom edge,
-// solid navy drop below, optional soft shadow.
+// Glossy "chunky" button bodies: no outline (the mockups' navy border was dropped), vertical
+// gradient, darker inner bottom edge, a solid 3D edge below in a darker shade of the button's
+// own colour, optional soft shadow. `edge` is also the label shadow colour (KitFactory.ButtonEdge).
 const BUTTON_COLORS = {
-  green:  { grad: ['#7CF06A', '#3DDC6A', '#2BBF55'], inset: '#23A247', topInset: true },
-  yellow: { grad: ['#FFE98A', '#FFC83D', '#F2A500'], inset: '#D48A00', gloss: 0.75 },
-  red:    { grad: ['#FFA8A0', '#FF6F6F', '#E9505E'], inset: '#C83A4C', gloss: 0.75 },
-  purple: { grad: ['#C3A2FF', '#9566EC', '#7446D6'], inset: '#5E33B8', gloss: 0.7 },
-  blue:   { grad: ['#8FD8FF', '#3FB2F0', '#2392D6'], inset: '#1A78B5', gloss: 0.75 },
+  green:  { grad: ['#7CF06A', '#3DDC6A', '#2BBF55'], inset: '#23A247', edge: '#1C9A44', topInset: true },
+  yellow: { grad: ['#FFE98A', '#FFC83D', '#F2A500'], inset: '#D48A00', edge: '#C07800', gloss: 0.75 },
+  red:    { grad: ['#FFA8A0', '#FF6F6F', '#E9505E'], inset: '#C83A4C', edge: '#B02E42', gloss: 0.75 },
+  purple: { grad: ['#C3A2FF', '#9566EC', '#7446D6'], inset: '#5E33B8', edge: '#4E28A0', gloss: 0.7 },
+  blue:   { grad: ['#8FD8FF', '#3FB2F0', '#2392D6'], inset: '#1A78B5', edge: '#13659C', gloss: 0.75 },
 };
 
 function button(color, size) {
@@ -39,12 +40,12 @@ function button(color, size) {
   const shadows = [];
   if (c.topInset) shadows.push({ inset: true, x: 0, y: 5, blur: 0, color: 'rgba(255,255,255,0.5)' });
   shadows.push({ inset: true, x: 0, y: -s.inset, blur: 0, color: c.inset });
-  shadows.push({ x: 0, y: s.drop, blur: 0, color: NAVY });
+  shadows.push({ x: 0, y: s.drop, blur: 0, color: c.edge });
   if (s.soft) shadows.push({ x: 0, y: s.soft.y, blur: s.soft.blur, color: `rgba(23,50,92,${s.soft.a})` });
   return {
     name: `btn_${size}_${color}`,
     w: 100, h: s.h,
-    style: `border:4px solid ${NAVY};border-radius:${s.r}px;` +
+    style: `border-radius:${s.r}px;` +
       `background:linear-gradient(180deg,${c.grad[0]} 0%,${c.grad[1]} 55%,${c.grad[2]} 100%)`,
     shadows,
     inner: c.gloss ? GLOSS(c.gloss, s.glossH) : '',

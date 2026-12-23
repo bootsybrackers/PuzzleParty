@@ -33,11 +33,14 @@ namespace PuzzleParty.EditorTools.UIKit
         private const string PreviewLevelArt = "Assets/Resources/Images/Maps/map_3.png";
         private const int PreviewLevel = 27;
 
-        // Board frame (mockup: left/right 14, top 112; the booster bar starts at 696).
-        private const float FrameTop = 112;
-        private const float FrameBottom = 176;     // leaves room for the frame's drop shadow above the boosters
-        private const float FrameSide = 14;
-        private const float FrameInset = 14;       // 4px border + 10px padding
+        // Board frame, a bit larger than the mockup's (left/right 14, 10px white padding): the
+        // 2:3 board is limited by the screen's width, so it grows by trimming the side margins and
+        // the white rim. 10 is about the least inset that keeps the board's corners inside the
+        // card's rounded (24px) corners. The booster bar starts at 696.
+        private const float FrameTop = 96;
+        private const float FrameBottom = 160;     // leaves room for the frame's drop shadow above the boosters
+        private const float FrameSide = 8;
+        private const float FrameInset = 10;       // 4px border + 6px padding
         private const float BoardAspect = 2f / 3f; // puzzle images are 2:3
 
         private const int IntroSortingOrder = 30;
@@ -206,7 +209,7 @@ namespace PuzzleParty.EditorTools.UIKit
             card.anchoredPosition = Vector2.zero;
             KitFactory.KitImage(card, "btn_medium_yellow");
 
-            moves = KitFactory.Text(card, "42", KitFont.LuckiestGuy, 24, Color.white, KitStroke.Stroke, name: "MovesValue");
+            moves = KitFactory.ButtonText(card, "42", KitFont.LuckiestGuy, 24, "yellow", "MovesValue");
             moves.rectTransform.sizeDelta = new Vector2(60, 28);
             moves.rectTransform.anchoredPosition = new Vector2(0, 6);
 
@@ -228,7 +231,7 @@ namespace PuzzleParty.EditorTools.UIKit
         }
 
         /// <summary>
-        /// White card around the board with a navy well inside it (holes in the puzzle show the
+        /// White card around the board with a near-black well inside it (holes in the puzzle show the
         /// well, not white); returns the inner area the Board fills.
         /// </summary>
         private static RectTransform BuildBoardFrame(Transform hud)
@@ -251,7 +254,7 @@ namespace PuzzleParty.EditorTools.UIKit
             wellImage.sprite = KitFactory.Sprite("mask_round12");
             wellImage.type = Image.Type.Sliced;
             wellImage.pixelsPerUnitMultiplier = 2f; // 6px corners
-            wellImage.color = UIColors.Navy;
+            wellImage.color = UIColors.BoardScreen; // near-black, like the departures board
             wellImage.raycastTarget = false;
 
             RectTransform area = KitFactory.Rect("BoardArea", frame);
@@ -301,7 +304,7 @@ namespace PuzzleParty.EditorTools.UIKit
             Image circle = KitFactory.Icon(content, "circle_icon_cream", 40);
             circle.name = "IconCircle";
             KitFactory.Icon(circle.transform, icon, 26);
-            KitFactory.Text(content, label, KitFont.LuckiestGuy, 17, Color.white, KitStroke.Stroke);
+            KitFactory.ButtonText(content, label, KitFont.LuckiestGuy, 17, "yellow");
 
             // Lock badge where the mockup puts the count badge.
             RectTransform badge = KitFactory.Rect("LockBadge", button.transform, 28, 28);
@@ -330,7 +333,7 @@ namespace PuzzleParty.EditorTools.UIKit
 
         private static StreakIntroView BuildStreakIntro(Transform root, GameObject movesBonus, CanvasGroup boosterBarGroup)
         {
-            // Full-bleed dim that takes the "tap anywhere" tap.
+            // Full-bleed dim; it also swallows taps while the intro plays.
             RectTransform intro = KitFactory.Rect("StreakIntro", root);
             KitFactory.Stretch(intro);
             DrawAbove(intro, IntroSortingOrder);
@@ -385,21 +388,11 @@ namespace PuzzleParty.EditorTools.UIKit
             for (int i = 0; i < IntroRewards.Length; i++)
                 rewards[i] = BuildReward(rewardRow, fx, i);
 
-            // "Tap anywhere to start" (top 520).
-            RectTransform hint = KitFactory.Pill(content, "pill_outlined_white_drop", 31, "Tap anywhere to start",
-                KitFont.FredokaBold, 14, UIColors.Navy, 19, 19);
-            hint.name = "TapHint";
-            hint.anchorMin = hint.anchorMax = new Vector2(0.5f, 1);
-            hint.pivot = new Vector2(0.5f, 1);
-            hint.anchoredPosition = new Vector2(0, -520);
-            var hintGroup = hint.gameObject.AddComponent<CanvasGroup>();
-
             var view = intro.gameObject.AddComponent<StreakIntroView>();
             var so = new SerializedObject(view);
             so.FindProperty("group").objectReferenceValue = group;
             so.FindProperty("ribbon").objectReferenceValue = ribbon;
             so.FindProperty("streakText").objectReferenceValue = streakText;
-            so.FindProperty("tapHint").objectReferenceValue = hintGroup;
             so.FindProperty("sparkleParent").objectReferenceValue = sparkles;
             so.FindProperty("movesBonusBadge").objectReferenceValue = movesBonus;
             SerializedProperty hudGroups = so.FindProperty("hudGroups");
@@ -575,11 +568,11 @@ namespace PuzzleParty.EditorTools.UIKit
             var freeMove = (Button)so.FindProperty("uiElements.slotButton").objectReferenceValue;
             freeMove.GetComponent<BoosterButtonView>().SetLocked(true);
 
-            // -previewIntro: the streak intro at streak 2, waiting for the tap (mockup G2a).
+            // -previewIntro: the streak intro at streak 2, rewards delivered (mockup G2a).
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-previewIntro") >= 0)
             {
                 var intro = (StreakIntroView)so.FindProperty("uiElements.streakIntro").objectReferenceValue;
-                intro.ShowWaitingForTap(2);
+                intro.ShowDelivered(2);
                 ((TextMeshProUGUI)so.FindProperty("uiElements.movesText").objectReferenceValue).text =
                     (level.Moves + BoardController.StreakBonusMoves).ToString();
             }

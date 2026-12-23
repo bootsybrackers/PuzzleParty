@@ -315,7 +315,7 @@ namespace PuzzleParty.EditorTools.UIKit
             postcardsRect.anchoredPosition = Vector2.zero;
             Image icon = KitFactory.Icon(postcards.transform, "icon_postcards", 38);
             icon.rectTransform.anchoredPosition = new Vector2(0, 8);
-            TextMeshProUGUI label = KitFactory.Text(postcards.transform, "Postcards", KitFont.FredokaBold, 12, Color.white, KitStroke.Stroke);
+            TextMeshProUGUI label = KitFactory.ButtonText(postcards.transform, "Postcards", KitFont.FredokaBold, 12, "yellow");
             label.rectTransform.sizeDelta = new Vector2(76, 14);
             label.rectTransform.anchoredPosition = new Vector2(0, -19);
             RectTransform badge = KitFactory.Rect("NewBadge", postcards.transform, 26, 26);
@@ -709,7 +709,7 @@ namespace PuzzleParty.EditorTools.UIKit
             row.childControlWidth = row.childControlHeight = true;
             row.childForceExpandWidth = row.childForceExpandHeight = false;
             KitFactory.Icon(chip, "coin_outlined", 28);
-            TextMeshProUGUI coins = KitFactory.Text(chip, "+0 coins", KitFont.LuckiestGuy, 24, Color.white, KitStroke.Stroke, name: "CoinCounterText");
+            TextMeshProUGUI coins = KitFactory.ButtonText(chip, "+0 coins", KitFont.LuckiestGuy, 24, "yellow", "CoinCounterText");
 
             Button next = CardButton(card, "green", "Next map", "NextMapButton");
             overlay.gameObject.SetActive(false);

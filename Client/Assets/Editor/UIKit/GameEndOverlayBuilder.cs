@@ -386,14 +386,14 @@ namespace PuzzleParty.EditorTools.UIKit
             coinsRow.childControlWidth = coinsRow.childControlHeight = true;
             coinsRow.childForceExpandWidth = coinsRow.childForceExpandHeight = false;
             KitFactory.Icon(coins, "coin_outlined", 28);
-            set("coinsText", KitFactory.Text(coins, "+120", KitFont.LuckiestGuy, 24, Color.white, KitStroke.Stroke, name: "Coins"));
+            set("coinsText", KitFactory.ButtonText(coins, "+120", KitFont.LuckiestGuy, 24, "yellow", "Coins"));
 
             RectTransform moves = Chip(chips, "MovesChip", "btn_medium_blue", 0.5f, 1f, 6);
-            TextMeshProUGUI value = KitFactory.Text(moves, "18", KitFont.LuckiestGuy, 22, Color.white, KitStroke.Stroke, name: "MovesLeft");
+            TextMeshProUGUI value = KitFactory.ButtonText(moves, "18", KitFont.LuckiestGuy, 22, "blue", "MovesLeft");
             value.rectTransform.sizeDelta = new Vector2(120, 24);
             value.rectTransform.anchoredPosition = new Vector2(0, 8);
             set("movesLeftText", value);
-            TextMeshProUGUI label = KitFactory.Text(moves, "moves to spare", KitFont.FredokaBold, 11, Color.white, KitStroke.Stroke, name: "Label");
+            TextMeshProUGUI label = KitFactory.ButtonText(moves, "moves to spare", KitFont.FredokaBold, 11, "blue");
             label.rectTransform.sizeDelta = new Vector2(140, 14);
             label.rectTransform.anchoredPosition = new Vector2(0, -11);
         }
@@ -451,9 +451,9 @@ namespace PuzzleParty.EditorTools.UIKit
             row.childAlignment = TextAnchor.MiddleCenter;
             row.childControlWidth = row.childControlHeight = true;
             row.childForceExpandWidth = row.childForceExpandHeight = false;
-            set("egpButtonLabel", KitFactory.Text(offer, "+5 moves", KitFont.LuckiestGuy, 28, Color.white, KitStroke.Stroke, name: "Label"));
+            set("egpButtonLabel", KitFactory.ButtonText(offer, "+5 moves", KitFont.LuckiestGuy, 28, "green"));
             KitFactory.Icon(offer, "coin_outlined", 26);
-            set("egpPriceText", KitFactory.Text(offer, "300", KitFont.LuckiestGuy, 26, Color.white, KitStroke.Stroke, name: "Price"));
+            set("egpPriceText", KitFactory.ButtonText(offer, "300", KitFont.LuckiestGuy, 26, "green", "Price"));
             set("egpButton", egp);
 
             TextMeshProUGUI notEnough = KitFactory.Text(card, "Not enough coins", KitFont.FredokaBold, 14, UIColors.Hex("E9505E"), name: "NotEnoughCoins");
