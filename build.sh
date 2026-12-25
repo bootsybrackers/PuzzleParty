@@ -2,17 +2,13 @@
 set -e
 
 SERVER_IMAGE="bootsybrackers/puzzleparty-server"
-WEB_IMAGE="bootsybrackers/puzzleparty-web"
 
-# Usage: ./build.sh <version> [server|web|all]
+# Usage: ./build.sh <version>
 VERSION=$1
-TARGET=${2:-all}
 
 if [ -z "$VERSION" ]; then
-  echo "Error: No version specified. Usage: ./build.sh <version> [server|web|all]"
+  echo "Error: No version specified. Usage: ./build.sh <version>"
   echo "  e.g. ./build.sh 1.0.3"
-  echo "  e.g. ./build.sh 1.0.3 server"
-  echo "  e.g. ./build.sh 1.0.3 web"
   exit 1
 fi
 
@@ -31,27 +27,14 @@ if git rev-parse "$TAG" >/dev/null 2>&1; then
   exit 1
 fi
 
-if [ "$TARGET" = "server" ] || [ "$TARGET" = "all" ]; then
-  echo "==> Building $SERVER_IMAGE:$TAG for linux/amd64..."
-  cd Server
-  docker buildx build --platform linux/amd64 \
-    -t $SERVER_IMAGE:$TAG \
-    -t $SERVER_IMAGE:latest \
-    --push \
-    .
-  cd ..
-fi
-
-if [ "$TARGET" = "web" ] || [ "$TARGET" = "all" ]; then
-  echo "==> Building $WEB_IMAGE:$TAG for linux/amd64..."
-  cd Web
-  docker buildx build --platform linux/amd64 \
-    -t $WEB_IMAGE:$TAG \
-    -t $WEB_IMAGE:latest \
-    --push \
-    .
-  cd ..
-fi
+echo "==> Building $SERVER_IMAGE:$TAG for linux/amd64..."
+cd Server
+docker buildx build --platform linux/amd64 \
+  -t $SERVER_IMAGE:$TAG \
+  -t $SERVER_IMAGE:latest \
+  --push \
+  .
+cd ..
 
 echo "==> Tagging git commit as $TAG..."
 git tag $TAG

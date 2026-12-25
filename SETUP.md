@@ -86,44 +86,37 @@ Level/event tracking data lands in the `Events` MongoDB collection (see `Server/
 
 ## Releasing
 
-There's a project also called `Web/` at the repo root — a static marketing site (plain HTML/CSS, served via nginx in Docker), unrelated to the game client. Both it and the server ship as Docker images.
-
-> `Web/` is planned to move out into its own repo eventually — the instructions below reflect where things stand today, and will need revisiting once that split happens (particularly `build.sh`/`deploy.sh`'s `web` target).
-
-### Server & Web (Docker)
+### Server (Docker)
 
 Two scripts at the repo root, both meant to be run from your machine (not CI):
 
 ```bash
-./build.sh <version> [server|web|all]     # e.g. ./build.sh 1.0.3
-./deploy.sh <env> <version> [server|web|all]   # e.g. ./deploy.sh stage 1.0.3
+./build.sh <version>          # e.g. ./build.sh 1.0.3
+./deploy.sh <env> <version>   # e.g. ./deploy.sh stage 1.0.3
 ```
 
 **`build.sh`**:
 - Refuses to run if you have uncommitted changes to tracked files, or if the git tag `v<version>` already exists — it's meant to build from a clean, tagged commit.
-- Builds each target as a multi-arch-safe `linux/amd64` image (`docker buildx build --platform linux/amd64`) — needed even from Apple Silicon, since the VPS is amd64.
-- Pushes to Docker Hub as `bootsybrackers/puzzleparty-server` / `bootsybrackers/puzzleparty-web`, tagged both `v<version>` and `latest`.
+- Builds the server as a multi-arch-safe `linux/amd64` image (`docker buildx build --platform linux/amd64`) — needed even from Apple Silicon, since the VPS is amd64.
+- Pushes to Docker Hub as `bootsybrackers/puzzleparty-server`, tagged both `v<version>` and `latest`.
 - Tags the current git commit `v<version>` and pushes the tag.
-- Requires you're logged into Docker Hub (`docker login`) with push access to those repos.
+- Requires you're logged into Docker Hub (`docker login`) with push access to that repo.
 
 **`deploy.sh`**:
 - SSHes into the VPS (`administrator@slamdunkinteractive.com`) and does a `docker pull` + stop/remove old container + `docker run` of the new tagged image.
-- For a server deploy, you must have `MONGODB_CONNECTION_STRING` exported in your shell first — it's injected into the container at `docker run` time (`-e MongoDB__ConnectionString=...`), never baked into the image or committed anywhere. `appsettings.Development.json`'s connection string is local-dev-only and unrelated to this.
+- You must have `MONGODB_CONNECTION_STRING` exported in your shell first — it's injected into the container at `docker run` time (`-e MongoDB__ConnectionString=...`), never baked into the image or committed anywhere. `appsettings.Development.json`'s connection string is local-dev-only and unrelated to this.
 - `prod` deploys prompt for an explicit `yes` confirmation before doing anything; `stage` does not.
 
 | | stage | prod |
 |---|---|---|
 | Server container | `puzzleparty-server-stage` : `8082` | `puzzleparty-server-prod` : `8081` |
-| Web container | `puzzleparty-web-stage` : `8084` | `puzzleparty-web-prod` : `8083` |
 | Database | `PuzzleParty-Stage` | `PuzzleParty` |
 | Server URL | `stage.pp.slamdunkinteractive.com` | `pp.slamdunkinteractive.com` |
-| Web URL | `stage.www.slamdunkinteractive.com` | `www.slamdunkinteractive.com` |
 
 After deploying, `GET /api/health` (`Server/Controllers/HealthController.cs`) returns `{ status, version, serverTime }` — `version` comes straight from the `APP_VERSION` env var `deploy.sh` sets, so it's a quick way to confirm the right build actually landed.
 
-**Dockerfiles**, if you need to build/run either locally without the scripts:
+**Dockerfile**, if you need to build/run the server locally without the scripts:
 - `Server/Dockerfile` — multi-stage: .NET 8 SDK image builds + publishes, then copies into the smaller `aspnet:8.0` runtime image. Listens on `8081` internally (`ASPNETCORE_URLS`), regardless of which host port you map it to.
-- `Web/Dockerfile` — just `nginx:alpine` serving the `Web/` directory's static files as-is; no build step.
 
 `Server/.dockerignore` excludes `appsettings.Development.json` from the build context — without it, your local dev Mongo credentials get baked straight into the pushed image. Keep this in mind if you ever add other local-only config files under `Server/`.
 
