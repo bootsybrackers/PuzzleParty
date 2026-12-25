@@ -35,12 +35,15 @@ namespace PuzzleParty.EditorTools.UIKit
         private static readonly Color BoardText = UIColors.Hex("E6E8EC");
         private static readonly Color Dim = new Color(14 / 255f, 28 / 255f, 52 / 255f, 0.7f);
 
-        // Departures board geometry (design px). Frame at left/right 12, top 146; 6px metal
-        // frame, then the face with 8px padding (10 at the bottom).
-        private const float BoardTop = 146, FramePad = 6, FacePad = 8;
-        private const float HeaderH = 30, LabelsTop = 45, RowsTop = 62, RowH = 26, RowGap = 3;
-        private const float FooterRule = 212, FooterTop = 221, FaceHeight = 268;
-        private const int Rows = 5, LevelTiles = 2, CityTiles = 14, StatusTiles = 8, Lights = 12;
+        // Departures board geometry (design px). Frame at left/right 8, top 146; 6px metal
+        // frame, then the face with 8px padding. Big flap tiles (19x30, 20 apart) and no
+        // status column: a row's letters are coloured by its status, and the boarding row is
+        // outlined.
+        private const float BoardSide = 8, BoardTop = 146, FramePad = 6, FacePad = 8;
+        private const float HeaderH = 36, LabelsTop = 51, RowsTop = 68, RowH = 40, RowGap = 5;
+        private const float FooterRule = 292, FooterTop = 301, FaceHeight = 352;
+        private const float TilePitch = 20;
+        private const int Rows = 5, LevelTiles = 2, CityTiles = 14, Lights = 12;
 
         [MenuItem("PuzzleParty/UI Kit/Build Main Menu")]
         public static void BuildMenu()
@@ -154,10 +157,11 @@ namespace PuzzleParty.EditorTools.UIKit
             KitFactory.Icon(mapPill, "icon_map", 24);
             set("mapPillText", KitFactory.Text(mapPill, "Map 3", KitFont.FredokaBold, 16, UIColors.Navy, name: "Map"));
 
-            TextMeshProUGUI title = KitFactory.Text(content, "South America", KitFont.LuckiestGuy, 40, Color.white, KitStroke.StrokeShadow, name: "MapTitle");
+            // Map names run long ("South American Capitals"): shrink to fit on one line.
+            TextMeshProUGUI title = KitFactory.Text(content, "South American Capitals", KitFont.LuckiestGuy, 40, Color.white, KitStroke.StrokeShadow, name: "MapTitle");
             KitFactory.TopStretch(title.rectTransform, 8, 46, 8, 72);
             title.enableAutoSizing = true;
-            title.fontSizeMin = 26;
+            title.fontSizeMin = 20;
             title.fontSizeMax = 40;
             set("titleText", title);
         }
@@ -175,7 +179,7 @@ namespace PuzzleParty.EditorTools.UIKit
             }
 
             RectTransform frame = KitFactory.Rect("DeparturesBoard", content);
-            KitFactory.TopStretch(frame, 12, FaceHeight + 2 * FramePad, 12, BoardTop);
+            KitFactory.TopStretch(frame, BoardSide, FaceHeight + 2 * FramePad, BoardSide, BoardTop);
             KitFactory.KitImage(frame, "board_frame");
             RectTransform face = KitFactory.Rect("Face", frame);
             KitFactory.Stretch(face, FramePad, FramePad, FramePad, FramePad);
@@ -184,21 +188,21 @@ namespace PuzzleParty.EditorTools.UIKit
             KitFactory.Stretch(inner, FacePad, 0, FacePad, 0);
 
             // Header: plane + DEPARTURES, TERMINAL n; rule under it.
-            Image plane = KitFactory.Icon(inner, "icon_plane", 20, DeparturesView.Amber);
-            KitFactory.TopLeft(plane.rectTransform, 4, FacePad + 5, 20, 20);
-            TextMeshProUGUI departures = BoardLabel(inner, "DEPARTURES", 15, DeparturesView.Amber, 12, TextAlignmentOptions.MidlineLeft);
-            KitFactory.TopLeft(departures.rectTransform, 30, FacePad, 200, HeaderH);
-            TextMeshProUGUI terminal = BoardLabel(inner, "TERMINAL 3", 11, DeparturesView.Grey, 10, TextAlignmentOptions.MidlineRight);
+            Image plane = KitFactory.Icon(inner, "icon_plane", 22, DeparturesView.Amber);
+            KitFactory.TopLeft(plane.rectTransform, 4, FacePad + 7, 22, 22);
+            TextMeshProUGUI departures = BoardLabel(inner, "DEPARTURES", 18, DeparturesView.Amber, 12, TextAlignmentOptions.MidlineLeft);
+            KitFactory.TopLeft(departures.rectTransform, 34, FacePad, 220, HeaderH);
+            TextMeshProUGUI terminal = BoardLabel(inner, "TERMINAL 3", 13, DeparturesView.Grey, 10, TextAlignmentOptions.MidlineRight);
             KitFactory.TopStretch(terminal.rectTransform, 0, HeaderH, 4, FacePad);
             set("terminalText", terminal);
             Rule(inner, FacePad + HeaderH);
 
             // Column labels.
-            float levelX = 6, cityX = levelX + 23 + 8, dotX = cityX + 167 + 8, statusX = dotX + 8 + 8;
-            foreach (var (text, x) in new[] { ("LVL", levelX), ("DESTINATION", cityX), ("STATUS", statusX) })
+            float levelX = 6, cityX = levelX + LevelTiles * TilePitch + 8;
+            foreach (var (text, x) in new[] { ("LVL", levelX), ("DESTINATION", cityX) })
             {
-                TextMeshProUGUI label = BoardLabel(inner, text, 9, DeparturesView.Grey, 8, TextAlignmentOptions.TopLeft);
-                KitFactory.TopLeft(label.rectTransform, x, LabelsTop, 120, 13);
+                TextMeshProUGUI label = BoardLabel(inner, text, 11, DeparturesView.Grey, 8, TextAlignmentOptions.TopLeft);
+                KitFactory.TopLeft(label.rectTransform, x, LabelsTop, 140, 15);
             }
 
             // Rows of flap tiles.
@@ -216,29 +220,24 @@ namespace PuzzleParty.EditorTools.UIKit
                 SerializedProperty p = rows.GetArrayElementAtIndex(r);
                 p.FindPropertyRelative("level").objectReferenceValue = Flaps(row, "Level", levelX, LevelTiles);
                 p.FindPropertyRelative("destination").objectReferenceValue = Flaps(row, "Destination", cityX, CityTiles);
-                p.FindPropertyRelative("status").objectReferenceValue = Flaps(row, "Status", statusX, StatusTiles);
-                RectTransform dot = KitFactory.Rect("Dot", row, 8, 8);
-                dot.anchorMin = dot.anchorMax = new Vector2(0, 0.5f);
-                dot.anchoredPosition = new Vector2(dotX + 4, 0);
-                KitFactory.KitImage(dot, "dot_grey");
-                Image dotImage = dot.GetChild(0).GetComponent<Image>();
-                dotImage.enabled = false;
-                p.FindPropertyRelative("dot").objectReferenceValue = dotImage;
+                // The boarding row's amber outline: the row drawn again 1.5px out each way.
+                var outline = row.gameObject.AddComponent<Outline>();
+                outline.effectColor = DeparturesView.Amber;
+                outline.effectDistance = new Vector2(1.5f, 1.5f);
+                outline.enabled = false;
+                p.FindPropertyRelative("highlight").objectReferenceValue = outline;
             }
-            set("dotLanded", KitFactory.Sprite("dot_green"));
-            set("dotBoarding", KitFactory.Sprite("dot_yellow"));
-            set("dotOnHold", KitFactory.Sprite("dot_grey"));
 
             // Footer: lock, next map and when it departs, one landing light per level.
             Rule(inner, FooterRule);
-            Image lockIcon = KitFactory.Icon(inner, "icon_lock_outline", 18, DeparturesView.Amber);
-            KitFactory.TopLeft(lockIcon.rectTransform, 8, FooterTop + 9, 18, 18);
-            const float columnX = 8 + 18 + 10;
-            TextMeshProUGUI next = BoardLabel(inner, "NEXT: MAP 4", 11, BoardText, 6, TextAlignmentOptions.TopLeft);
-            KitFactory.TopLeft(next.rectTransform, columnX, FooterTop, 120, 16);
+            Image lockIcon = KitFactory.Icon(inner, "icon_lock_outline", 20, DeparturesView.Amber);
+            KitFactory.TopLeft(lockIcon.rectTransform, 8, FooterTop + 10, 20, 20);
+            const float columnX = 8 + 20 + 10;
+            TextMeshProUGUI next = BoardLabel(inner, "NEXT: MAP 4", 13, BoardText, 4, TextAlignmentOptions.TopLeft);
+            KitFactory.TopLeft(next.rectTransform, columnX, FooterTop, 140, 18);
             set("nextMapText", next);
-            TextMeshProUGUI departs = BoardLabel(inner, "DEPARTS AFTER 12 LANDINGS", 11, DeparturesView.Grey, 6, TextAlignmentOptions.TopRight);
-            KitFactory.TopStretch(departs.rectTransform, columnX, 16, 8, FooterTop);
+            TextMeshProUGUI departs = BoardLabel(inner, "AFTER 12 LANDINGS", 13, DeparturesView.Grey, 4, TextAlignmentOptions.TopRight);
+            KitFactory.TopStretch(departs.rectTransform, columnX, 18, 8, FooterTop);
             set("departsText", departs);
 
             SerializedProperty lights = so.FindProperty("lights");
@@ -248,14 +247,14 @@ namespace PuzzleParty.EditorTools.UIKit
                 RectTransform light = KitFactory.Rect($"Light_{i + 1}", inner, 14, 14);
                 light.anchorMin = light.anchorMax = new Vector2(0, 1);
                 light.pivot = new Vector2(0.5f, 0.5f);
-                light.anchoredPosition = new Vector2(columnX + 7 + i * 20, -(FooterTop + 21 + 7));
+                light.anchoredPosition = new Vector2(columnX + 7 + i * 20, -(FooterTop + 24 + 7));
                 KitFactory.KitImage(light, "light_off");
                 lights.GetArrayElementAtIndex(i).objectReferenceValue = light.GetChild(0).GetComponent<Image>();
             }
             set("lightOn", KitFactory.Sprite("light_on"));
             set("lightOff", KitFactory.Sprite("light_off"));
-            TextMeshProUGUI landed = BoardLabel(inner, "2/12", 13, DeparturesView.Green, 0, TextAlignmentOptions.MidlineRight);
-            KitFactory.TopStretch(landed.rectTransform, columnX, 20, 8, FooterTop + 18);
+            TextMeshProUGUI landed = BoardLabel(inner, "2/12", 15, DeparturesView.Green, 0, TextAlignmentOptions.MidlineRight);
+            KitFactory.TopStretch(landed.rectTransform, columnX, 22, 8, FooterTop + 20);
             set("landedText", landed);
         }
 
@@ -275,16 +274,16 @@ namespace PuzzleParty.EditorTools.UIKit
 
         private static SplitFlapText Flaps(Transform row, string name, float x, int count)
         {
-            RectTransform group = KitFactory.Rect(name, row, count * 12 - 1, 20);
+            RectTransform group = KitFactory.Rect(name, row, count * TilePitch - 1, 30);
             group.anchorMin = group.anchorMax = new Vector2(0, 0.5f);
             group.pivot = new Vector2(0, 0.5f);
             group.anchoredPosition = new Vector2(x, 0);
             var letters = new TextMeshProUGUI[count];
             for (int i = 0; i < count; i++)
             {
-                RectTransform tile = KitFactory.FlapTile(group, ' ', DeparturesView.Amber);
+                RectTransform tile = KitFactory.FlapTile(group, ' ', DeparturesView.Amber, big: true);
                 tile.anchorMin = tile.anchorMax = new Vector2(0, 0.5f);
-                tile.anchoredPosition = new Vector2(i * 12 + 5.5f, 0);
+                tile.anchoredPosition = new Vector2(i * TilePitch + 9.5f, 0);
                 letters[i] = tile.GetComponentInChildren<TextMeshProUGUI>();
             }
             var flaps = group.gameObject.AddComponent<SplitFlapText>();

@@ -13,8 +13,9 @@ namespace PuzzleParty.UI.Departures
 {
     /// <summary>
     /// The main menu (mockups G1/G4): the current map's art and name, coins and map pills, and a
-    /// split-flap departures board listing five of the map's levels around the next stop
-    /// (LANDED / BOARDING / ON HOLD), with one landing light per level. Postcards and Play
+    /// split-flap departures board listing five of the map's levels around the next stop, each
+    /// row's letters coloured by its status (landed green, boarding amber and outlined, on hold
+    /// grey), with one landing light per level. Postcards and Play
     /// buttons at the bottom. Built by MainMenuBuilder; MainMenuController drives it.
     /// </summary>
     public class DeparturesView : MonoBehaviour
@@ -24,8 +25,7 @@ namespace PuzzleParty.UI.Departures
         {
             public SplitFlapText level;
             public SplitFlapText destination;
-            public SplitFlapText status;
-            public Image dot;
+            public Outline highlight;   // on for the boarding row
         }
 
         private enum Status { Landed, Boarding, OnHold }
@@ -43,9 +43,6 @@ namespace PuzzleParty.UI.Departures
         [Header("Board")]
         [SerializeField] private TextMeshProUGUI terminalText;
         [SerializeField] private Row[] rows;
-        [SerializeField] private Sprite dotLanded;
-        [SerializeField] private Sprite dotBoarding;
-        [SerializeField] private Sprite dotOnHold;
         [SerializeField] private TextMeshProUGUI nextMapText;
         [SerializeField] private TextMeshProUGUI departsText;
         [SerializeField] private TextMeshProUGUI landedText;
@@ -103,7 +100,7 @@ namespace PuzzleParty.UI.Departures
             postcards = mapPostcards;
             landed = landedCount;
 
-            titleText.text = map.DisplayName;
+            titleText.text = map.name;
             mapPillText.text = $"Map {map.id}";
             terminalText.text = $"TERMINAL {map.id}";
             Sprite art = Resources.Load<Sprite>($"Images/Maps/map_{map.id}");
@@ -111,7 +108,7 @@ namespace PuzzleParty.UI.Departures
 
             int total = postcards.Count;
             nextMapText.text = nextMap != null ? $"NEXT: MAP {nextMap.id}" : "FINAL DESTINATION";
-            departsText.text = nextMap != null ? $"DEPARTS AFTER {total} LANDINGS" : "";
+            departsText.text = nextMap != null ? $"AFTER {total} LANDINGS" : "";
             landedText.text = $"{Mathf.Min(landed, total)}/{total}";
             for (int i = 0; i < lights.Length; i++)
             {
@@ -131,23 +128,19 @@ namespace PuzzleParty.UI.Departures
                 Status status = !used ? Status.OnHold : i < landed ? Status.Landed : i == landed ? Status.Boarding : Status.OnHold;
                 string level = used ? card.LevelId.ToString().PadLeft(row.level.Length) : "";
                 string city = used ? card.City : "";
-                string word = !used ? "" : status == Status.Landed ? "LANDED" : status == Status.Boarding ? "BOARDING" : "ON HOLD";
                 Color color = status == Status.Landed ? Green : status == Status.Boarding ? Amber : Grey;
 
-                row.dot.enabled = used;
-                row.dot.sprite = status == Status.Landed ? dotLanded : status == Status.Boarding ? dotBoarding : dotOnHold;
+                row.highlight.enabled = used && status == Status.Boarding;
                 if (flip)
                 {
                     float delay = r * 0.12f;
-                    flips.Add(row.level.Flip(level, Amber, delay));
-                    flips.Add(row.destination.Flip(city, Amber, delay + 0.05f));
-                    flips.Add(row.status.Flip(word, color, delay + 0.25f));
+                    flips.Add(row.level.Flip(level, color, delay));
+                    flips.Add(row.destination.Flip(city, color, delay + 0.05f));
                 }
                 else
                 {
-                    row.level.Set(level, Amber);
-                    row.destination.Set(city, Amber);
-                    row.status.Set(word, color);
+                    row.level.Set(level, color);
+                    row.destination.Set(city, color);
                 }
             }
 
@@ -172,8 +165,7 @@ namespace PuzzleParty.UI.Departures
             {
                 row.level.Set("", Amber);
                 row.destination.Set("", Amber);
-                row.status.Set("", Grey);
-                row.dot.enabled = false;
+                row.highlight.enabled = false;
             }
         }
 

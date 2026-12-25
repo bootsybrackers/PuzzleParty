@@ -130,6 +130,12 @@ export const SPRITES = [
     style: 'border-radius:2px;background:linear-gradient(180deg,#2C2F36 0 50%,#1E2025 50% 100%)',
     inner: '<div style="position:absolute;left:0;right:0;top:10px;height:1px;background:#050506"></div>',
   },
+  // The departures board's bigger tile (main menu rows).
+  {
+    name: 'flap_tile_big', w: 19, h: 30,
+    style: 'border-radius:3px;background:linear-gradient(180deg,#2C2F36 0 50%,#1E2025 50% 100%)',
+    inner: '<div style="position:absolute;left:0;right:0;top:15px;height:1px;background:#050506"></div>',
+  },
 
   // Full-screen tint over the map art, stretched to the screen (vertical gradient only).
   // In game (G2, G2a).

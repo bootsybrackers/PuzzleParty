@@ -174,7 +174,7 @@ namespace PuzzleParty.UI.Collection
                 tab.size.preferredHeight = isSelected ? 44 : 38;
                 tab.selectedLabel.gameObject.SetActive(isSelected);
                 tab.label.gameObject.SetActive(!isSelected);
-                tab.selectedLabel.text = map.DisplayName;
+                tab.selectedLabel.text = map.name;
                 tab.label.text = $"Map {map.id}";
                 tab.label.color = unlocked ? UIColors.Navy : LockedText;
                 tab.lockIcon.SetActive(!unlocked);

@@ -387,13 +387,14 @@ namespace PuzzleParty.EditorTools.UIKit
         }
 
         /// <summary>One split-flap letter tile of the departures board.</summary>
-        public static RectTransform FlapTile(Transform parent, char letter, Color color)
+        /// <summary>A split-flap letter tile: 11x20 with a 13px letter, or big: 19x30 with 22px.</summary>
+        public static RectTransform FlapTile(Transform parent, char letter, Color color, bool big = false)
         {
-            RectTransform root = Rect("FlapTile", parent, 11, 20);
+            RectTransform root = big ? Rect("FlapTile", parent, 19, 30) : Rect("FlapTile", parent, 11, 20);
             var bg = root.gameObject.AddComponent<Image>();
-            bg.sprite = Sprite("flap_tile");
+            bg.sprite = Sprite(big ? "flap_tile_big" : "flap_tile");
             bg.raycastTarget = false;
-            TextMeshProUGUI tmp = Text(root, letter.ToString(), KitFont.SpaceMonoBold, 13, color);
+            TextMeshProUGUI tmp = Text(root, letter.ToString(), KitFont.SpaceMonoBold, big ? 22 : 13, color);
             Stretch(tmp.rectTransform);
             return root;
         }

@@ -146,7 +146,7 @@ namespace PuzzleParty.UI
             }
 
             Map next = NextMap(completedMap);
-            mapCompletionOverlay.Show(completedMap.DisplayName, next?.DisplayName,
+            mapCompletionOverlay.Show(completedMap.name, next?.name,
                 () => StartCoroutine(Refresh(flip: true))); // coins include the map bonus by now
         }
 

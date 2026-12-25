@@ -5,24 +5,21 @@
       "name": "European Classics",
       "startLevel": 1,
       "endLevel": 12,
-      "theme": "",
-      "displayName": "Europe"
+      "theme": ""
     },
     {
       "id": 2,
       "name": "American Pearls",
       "startLevel": 13,
       "endLevel": 24,
-      "theme": "",
-      "displayName": "United States"
+      "theme": ""
     },
     {
       "id": 3,
       "name": "South American Capitals",
       "startLevel": 25,
       "endLevel": 36,
-      "theme": "",
-      "displayName": "South America"
+      "theme": ""
     }
   ]
 }

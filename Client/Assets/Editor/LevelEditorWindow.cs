@@ -384,7 +384,6 @@ namespace PuzzleParty.EditorTools
                 var m = _maps[i];
                 EditorGUILayout.BeginHorizontal();
                 m.name = EditorGUILayout.TextField(m.name, GUILayout.Width(160));
-                m.displayName = EditorGUILayout.TextField(new GUIContent("", "Display name (short title, e.g. South America)"), m.displayName, GUILayout.Width(110));
                 EditorGUILayout.LabelField($"start {m.startLevel}", GUILayout.Width(64));
                 EditorGUILayout.LabelField("end", GUILayout.Width(26));
                 m.endLevel = EditorGUILayout.IntField(m.endLevel, GUILayout.Width(44));
