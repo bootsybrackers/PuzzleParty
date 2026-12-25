@@ -126,11 +126,10 @@ namespace PuzzleParty.EditorTools.UIKit
             KitFactory.Stretch(content);
             content.gameObject.AddComponent<SafeArea>();
 
-            // The game's stamp logo, tilted like a stuck-on stamp.
-            RectTransform logo = KitFactory.Rect("Logo", content, 290, 290);
+            // The game's logo, a departures-board sign (3:2) hanging level.
+            RectTransform logo = KitFactory.Rect("Logo", content, 340, 227);
             logo.anchorMin = logo.anchorMax = new Vector2(0.5f, 1);
             logo.anchoredPosition = new Vector2(0, -330);
-            logo.localRotation = Quaternion.Euler(0, 0, 3);
             Image logoImage = logo.gameObject.AddComponent<Image>();
             logoImage.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/Images/puzzle_planet_logo.png");
             logoImage.preserveAspect = true;
